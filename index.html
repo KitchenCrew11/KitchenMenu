@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekmenu</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f2f5f3;--fg:#1c2a25;--card:#fff;--mut:#6a7873;--ac:#1f6f8b;--bd:#d9e1dd}
+@media(prefers-color-scheme:dark){:root{--bg:#141b18;--fg:#e8efec;--card:#1e2723;--mut:#9aa9a3;--ac:#5bb5d1;--bd:#2f3b36}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:720px;margin:auto;padding:12px 12px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd)}
+nav button{flex:1;padding:14px 4px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px}
+nav button.on{color:var(--ac);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.g{flex:1}
+input,select,textarea,.b{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+.b{cursor:pointer}.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.th{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.mut{color:var(--mut);font-size:14px;margin:6px 0}
+.tag{background:var(--bd);border-radius:99px;padding:1px 8px;font-size:12px;margin-right:4px}
+h2{margin:10px 0 4px}label.row{margin:4px 0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body><main id="app"></main>
+<script>
+const SB_URL='https://JOUW-PROJECT.supabase.co',SB_KEY='JOUW-ANON-KEY';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const UNITS=['g','kg','ml','l','el','tl','stuk','blik','pak'],DAYS=['Ma','Di','Wo','Do','Vr','Za','Zo'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const monday=d=>{d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+let S={tab:'menu',hh:null,user:null,recipes:[],plan:[],extras:[],edit:null,draft:{},week:monday(new Date()),
+  prefs:{repeatDays:60,max:{},avoid:[],prefer:[]}};
+const rec=id=>S.recipes.find(r=>r.id==id);
+const photo=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+const cur=d=>S.draft[d]!==undefined?S.draft[d]:(S.plan.find(p=>p.day==d)||{}).recipe_id;
+const weekMap=()=>{const m={};for(let i=0;i<7;i++){const d=addD(S.week,i),c=cur(d);if(c)m[d]=c}return m};
+
+/* ---------- inloggen & gezin ---------- */
+async function init(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session)return login();
+  S.user=session.user;
+  const{data:m}=await sb.from('members').select('household_id').eq('user_id',S.user.id).limit(1).maybeSingle();
+  if(!m)return join();
+  S.hh=m.household_id;await load();render();
+}
+function login(msg=''){app.innerHTML=`<h2>Weekmenu</h2><div class=card>
+<input id=em type=email placeholder="E-mail" style="width:100%;margin-bottom:8px">
+<input id=pw type=password placeholder="Wachtwoord (min. 6 tekens)" style="width:100%">
+<p class=mut>${msg}</p><div class=row><button class="b p g" onclick="auth(0)">Inloggen</button>
+<button class="b g" onclick="auth(1)">Account maken</button></div></div>`}
+async function auth(up){
+  const c={email:$('#em').value,password:$('#pw').value};
+  const{data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  if(error)login(esc(error.message));
+  else if(!data.session)login('Bevestig je e-mailadres en log daarna in.');
+  else init();
+}
+function join(){app.innerHTML=`<h2>Gezin</h2><div class=card>
+<button class="b p" style="width:100%" onclick="newHH()">Nieuw gezin starten</button>
+<p class=mut>Of voer de gezinscode van een gezinslid in:</p>
+<div class=row><input id=code class=g placeholder="Gezinscode"><button class=b onclick="joinHH()">Toevoegen</button></div></div>`}
+async function newHH(){const{error}=await sb.from('members').insert({household_id:crypto.randomUUID()});error?alert(error.message):init()}
+async function joinHH(){const{error}=await sb.from('members').insert({household_id:$('#code').value.trim()});error?alert(error.message):init()}
+async function load(){
+  const q=t=>sb.from(t).select('*').eq('household_id',S.hh);
+  const[r,p,x,f]=await Promise.all([q('recipes').order('name'),q('plan'),q('extras'),q('prefs').maybeSingle()]);
+  S.recipes=r.data||[];S.plan=p.data||[];S.extras=x.data||[];
+  if(f.data)S.prefs={...S.prefs,...f.data.data};
+}
+function render(){
+  const V={menu:vMenu,rec:vRec,shop:vShop,set:vSet};
+  app.innerHTML=V[S.tab]()+`<nav>${[['menu','Menu'],['rec','Recepten'],['shop','Boodschappen'],['set','Regels']]
+    .map(([k,l])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';S.edit=null;render()">${l}</button>`).join('')}</nav>`;
+}
+
+/* ---------- menu & generator ---------- */
+function vMenu(){
+  const days=[...Array(7)].map((_,i)=>addD(S.week,i));
+  return `<div class=row><button class=b onclick="S.week=addD(S.week,-7);S.draft={};render()">‹</button>
+<b class=g style="text-align:center">Week van ${S.week}</b><button class=b onclick="S.week=addD(S.week,7);S.draft={};render()">›</button></div>`
+  +days.map((d,i)=>{const r=rec(cur(d));return `<div class="card row">${r&&r.photo?`<img class=th src="${photo(r.photo)}" alt="">`:''}
+<div class=g><span class=mut>${DAYS[i]} ${d.slice(8)}/${d.slice(5,7)}</span><br><b>${r?esc(r.name):'Nog niets gepland'}</b></div>
+<button class=b title="Ander voorstel" onclick="swap('${d}')">↻</button></div>`}).join('')
+  +`<div class=row><button class="b g" onclick="gen()">Genereer week</button><button class="b p g" onclick="saveWeek()">Bewaar menu</button></div><p class=mut id=msg></p>`;
+}
+function bad(r,day,ch){
+  const P=S.prefs,ing=r.ingredients.map(i=>i.name.toLowerCase());
+  if(P.avoid.some(a=>ing.some(n=>n.includes(a))))return 1;
+  const w0=S.week,w1=addD(w0,7);
+  const used=[...S.plan.filter(p=>p.day<w0||p.day>=w1).map(p=>[p.day,p.recipe_id]),...Object.entries(ch).filter(([d])=>d!=day)];
+  if(used.some(([d,id])=>id==r.id&&Math.abs((new Date(d)-new Date(day))/864e5)<P.repeatDays))return 1;
+  for(const[c,n]of Object.entries(P.max))
+    if(r.categories.includes(c)&&Object.entries(ch).filter(([d,id])=>d!=day&&rec(id)?.categories.includes(c)).length>=n)return 1;
+  return 0;
+}
+function pick(day,ch,not){
+  const c=S.recipes.filter(r=>r.id!=not&&!bad(r,day,ch));if(!c.length)return null;
+  const w=c.map(r=>S.prefs.prefer.some(p=>r.ingredients.some(i=>i.name.toLowerCase().includes(p)))?4:1);
+  let x=Math.random()*w.reduce((a,b)=>a+b);return c[w.findIndex(v=>(x-=v)<0)];
+}
+function swap(d){
+  const m=weekMap(),r=pick(d,m,m[d]);
+  if(!r){render();$('#msg').textContent='Geen ander recept dat aan de regels voldoet.';return}
+  S.draft[d]=r.id;render();
+}
+function gen(){
+  for(let t=0;t<60;t++){
+    const m={};let fail=0;
+    for(let i=0;i<7;i++){const d=addD(S.week,i),r=pick(d,m);if(!r){fail=1;break}m[d]=r.id}
+    if(!fail){S.draft=m;return render()}
+  }
+  render();$('#msg').textContent='Lukt niet met de huidige regels. Voeg recepten toe of versoepel de regels.';
+}
+async function saveWeek(){
+  const rows=Object.entries(weekMap()).map(([day,recipe_id])=>({household_id:S.hh,day,recipe_id}));
+  const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});
+  if(error)return alert(error.message);S.draft={};await load();render();$('#msg').textContent='Menu bewaard.';
+}
+
+/* ---------- recepten ---------- */
+function vRec(){
+  if(S.edit)return vForm();
+  return `<div class=row><h2 class=g>Recepten</h2><button class="b p" onclick="S.edit={ingredients:[{}],categories:[]};render()">Nieuw recept</button></div>`
+  +(S.recipes.map(r=>`<div class="card row" onclick="S.edit=structuredClone(rec('${r.id}'));render()">${r.photo?`<img class=th src="${photo(r.photo)}" alt="">`:''}
+<div class=g><b>${esc(r.name)}</b><br>${r.categories.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div></div>`).join('')||'<p class=mut>Nog geen recepten. Voeg je eerste recept toe.</p>');
+}
+function vForm(){
+  const e=S.edit;
+  return `<h2>${e.id?'Recept wijzigen':'Nieuw recept'}</h2><div class=card>
+<input id=n style="width:100%;margin-bottom:8px" placeholder="Naam" value="${esc(e.name)}">
+<input id=c style="width:100%" placeholder="Categorieën, gescheiden door komma (pasta, vis, ...)" value="${esc((e.categories||[]).join(', '))}">
+<p class=mut>Ingrediënten</p>
+${e.ingredients.map((i,k)=>`<div class="row ir" style="margin-bottom:6px"><input class=q type=number step=any style="width:70px" placeholder="Aantal" value="${i.qty??''}">
+<select class=u>${['',...UNITS].map(u=>`<option ${u==i.unit?'selected':''}>${u}</option>`).join('')}</select>
+<input class="g nm" placeholder="Ingrediënt" value="${esc(i.name)}"><button class=b aria-label="Verwijder" onclick="collect();S.edit.ingredients.splice(${k},1);render()">✕</button></div>`).join('')}
+<button class=b onclick="collect();S.edit.ingredients.push({});render()">Ingrediënt toevoegen</button>
+<textarea id=o rows=3 style="width:100%;margin:8px 0" placeholder="Opmerkingen">${esc(e.notes)}</textarea>
+<p class=mut>Foto ${e.photo?'(er staat al een foto; kies een nieuwe om te vervangen)':''}</p><input id=f type=file accept="image/*">
+<div class=row style="margin-top:12px"><button class="b p g" onclick="saveRec()">Bewaar recept</button>
+${e.id?`<button class=b onclick="delRec()">Verwijder</button>`:''}<button class=b onclick="S.edit=null;render()">Annuleer</button></div></div>`;
+}
+function collect(){
+  const e=S.edit;e.name=$('#n').value;e.notes=$('#o').value;
+  e.categories=$('#c').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  e.ingredients=[...document.querySelectorAll('.ir')].map(r=>({qty:parseFloat(r.querySelector('.q').value)||null,unit:r.querySelector('.u').value,name:r.querySelector('.nm').value.trim()}));
+}
+async function up(f){
+  const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),p=S.hh+'/'+crypto.randomUUID()+'.jpg';
+  const{error}=await sb.storage.from('photos').upload(p,b,{contentType:'image/jpeg'});if(error)throw error;return p;
+}
+async function saveRec(){
+  collect();const e=S.edit;if(!e.name)return alert('Geef het recept een naam.');
+  try{const f=$('#f').files[0];if(f)e.photo=await up(f)}catch(x){return alert('Foto uploaden mislukt: '+x.message)}
+  const row={household_id:S.hh,name:e.name,categories:e.categories,notes:e.notes,photo:e.photo||null,ingredients:e.ingredients.filter(i=>i.name)};
+  if(e.id)row.id=e.id;
+  const{error}=await sb.from('recipes').upsert(row);if(error)return alert(error.message);
+  S.edit=null;await load();render();
+}
+async function delRec(){
+  if(!confirm('Dit recept en zijn plaats in de kalender verwijderen?'))return;
+  await sb.from('recipes').delete().eq('id',S.edit.id);S.edit=null;await load();render();
+}
+
+/* ---------- boodschappen ---------- */
+function vShop(){
+  const t={};
+  for(const id of Object.values(weekMap()))for(const i of rec(id)?.ingredients||[]){
+    const k=i.name.toLowerCase()+'|'+(i.unit||'');t[k]=t[k]||{n:i.name,u:i.unit,q:0};t[k].q+=i.qty||0;
+  }
+  const L=Object.values(t).sort((a,b)=>a.n.localeCompare(b.n));
+  return `<h2>Boodschappen</h2><p class=mut>Voor het menu van de week van ${S.week} (wissel van week in het tabblad Menu).</p><div class=card>`
+  +(L.map(x=>`<label class=row><input type=checkbox><span>${x.q?+x.q.toFixed(2)+' '+(x.u||''):''} ${esc(x.n)}</span></label>`).join('')||'<p class=mut>Geen menu voor deze week.</p>')
+  +`</div><h2>Extra</h2><div class=card>`
+  +S.extras.map(x=>`<div class=row><label class="row g"><input type=checkbox><span>${esc(x.item)}</span></label><button class=b aria-label="Verwijder" onclick="delX('${x.id}')">✕</button></div>`).join('')
+  +`<div class=row style="margin-top:6px"><input id=x class=g placeholder="Extra item (bv. wc-papier)"><button class=b onclick="addX()">Toevoegen</button></div></div>`;
+}
+async function addX(){const v=$('#x').value.trim();if(!v)return;await sb.from('extras').insert({household_id:S.hh,item:v});await load();render()}
+async function delX(id){await sb.from('extras').delete().eq('id',id);await load();render()}
+
+/* ---------- regels ---------- */
+function vSet(){
+  const P=S.prefs;
+  return `<h2>Regels voor het menu</h2><div class=card>
+<label>Gerecht niet herhalen binnen <input id=rd type=number style="width:70px" value="${P.repeatDays}"> dagen</label>
+<p class=mut>Maximum per week per categorie (één per lijn, bv. pasta=2)</p>
+<textarea id=mx rows=3 style="width:100%">${Object.entries(P.max).map(([k,v])=>k+'='+v).join('\n')}</textarea>
+<p class=mut>Ingrediënten vermijden (komma's)</p><input id=av style="width:100%" value="${esc(P.avoid.join(', '))}">
+<p class=mut>Ingrediënten liever vaker (komma's)</p><input id=pf style="width:100%" value="${esc(P.prefer.join(', '))}">
+<button class="b p" style="margin-top:10px" onclick="savePrefs()">Bewaar regels</button></div>
+<h2>Gezin</h2><div class=card><p class=mut>Gezinscode om iemand toe te voegen:</p><code>${S.hh}</code></div>
+<div class=row><button class="b g" onclick="exp()">Back-up downloaden</button><button class="b g" onclick="sb.auth.signOut().then(()=>location.reload())">Uitloggen</button></div>`;
+}
+async function savePrefs(){
+  const l=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),max={};
+  $('#mx').value.split('\n').forEach(x=>{const[a,b]=x.split('=');if(a&&+b)max[a.trim().toLowerCase()]=+b});
+  S.prefs={repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
+  const{error}=await sb.from('prefs').upsert({household_id:S.hh,data:S.prefs});alert(error?error.message:'Regels bewaard.');
+}
+function exp(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({recipes:S.recipes,plan:S.plan,extras:S.extras,prefs:S.prefs},null,1)]));
+  a.download='weekmenu-backup.json';a.click();
+}
+init();
+</script></body></html>
