@@ -1,42 +1,109 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekmenu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2A4F8F">
+<title>Ons kookboek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f2f5f3;--fg:#1c2a25;--card:#fff;--mut:#6a7873;--ac:#1f6f8b;--bd:#d9e1dd}
-@media(prefers-color-scheme:dark){:root{--bg:#141b18;--fg:#e8efec;--card:#1e2723;--mut:#9aa9a3;--ac:#5bb5d1;--bd:#2f3b36}}
+:root{--bg:#F7F5F0;--card:#fff;--ink:#1E2A3A;--mut:#5F6B7A;--blue:#2A4F8F;--on:#fff;--red:#C73B2E;--line:#DCDFE3;--tint:#E9EFF9;--gc:rgba(42,79,143,.15);
+ --serif:'Young Serif',Georgia,serif;--sans:'Figtree',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#141A22;--card:#1D2430;--ink:#ECEFF4;--mut:#9AA5B5;--blue:#86A9EC;--on:#10213F;--red:#F0766A;--line:#2E3745;--tint:#232C3B;--gc:rgba(134,169,236,.13)}}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-main{max-width:720px;margin:auto;padding:12px 12px 90px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd)}
-nav button{flex:1;padding:14px 4px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px}
-nav button.on{color:var(--ac);font-weight:700}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0}
-.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.g{flex:1}
-input,select,textarea,.b{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
-.b{cursor:pointer}.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.th{width:56px;height:56px;object-fit:cover;border-radius:8px}
-.mut{color:var(--mut);font-size:14px;margin:6px 0}
-.tag{background:var(--bd);border-radius:99px;padding:1px 8px;font-size:12px;margin-right:4px}
-h2{margin:10px 0 4px}label.row{margin:4px 0}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-</style></head><body><main id="app"></main>
+body{margin:0;font:16px/1.45 var(--sans);background:var(--bg);color:var(--ink)}
+/* geblokt keukenhanddoek-patroon */
+.gh{background:repeating-linear-gradient(0deg,var(--gc) 0 9px,transparent 9px 18px),repeating-linear-gradient(90deg,var(--gc) 0 9px,transparent 9px 18px),var(--card)}
+.top{height:64px;border-bottom:1px solid var(--line)}
+.top .in{max-width:720px;margin:auto;height:100%;padding:0 12px;display:flex;align-items:flex-end}
+.top h1{margin:0 0 -18px;padding:10px 16px;font:400 22px/1.1 var(--serif);background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue)}
+main{max-width:720px;margin:auto;padding:34px 12px 96px}
+h2{font:400 26px/1.15 var(--serif);margin:0}
+h3{font:400 16px/1.25 var(--serif);margin:8px 0 4px}
+.mut{color:var(--mut);font-size:14px;margin:4px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.g{flex:1}.wrap{flex-wrap:wrap}
+input:not([type=checkbox]):not([type=file]),select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+select{width:auto}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.b{font:600 15px var(--sans);padding:9px 14px;border:1.5px solid var(--blue);border-radius:6px;background:none;color:var(--blue);cursor:pointer}
+.b.p{background:var(--blue);color:var(--on)}.b.d{border-color:var(--red);color:var(--red)}
+.ib{width:42px;height:42px;padding:0;font-size:22px;line-height:1;flex:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.wkbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}.wkbar .g{text-align:center}
+.count{display:flex;justify-content:space-between;align-items:center;padding:10px 0;margin-bottom:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step{display:flex;align-items:center;border:1.5px solid var(--blue);border-radius:6px;overflow:hidden}
+.step button{width:42px;height:38px;border:0;background:none;color:var(--blue);font-size:22px;cursor:pointer}
+.step output{min-width:34px;text-align:center;font:400 20px var(--serif)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{min-width:0}.tile[role=button]{cursor:pointer}
+.pw{position:relative}
+.ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+img.ph{background:var(--tint)}
+.swap{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;border:0;background:var(--card);color:var(--blue);font-size:20px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tags{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:var(--tint);color:var(--blue);padding:1px 7px;border-radius:3px;font-size:12px;font-weight:600}
+.blank .ph{border:1.5px dashed var(--line);background:none}
+.blank .b{margin-top:8px}
+.actions{margin:18px 0 6px}
+.empty{padding:28px 14px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);margin-bottom:14px}
+/* receptkaart */
+.kaart{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);padding:16px}
+.lb{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}.lb span{font-weight:400;color:var(--mut)}
+textarea.ruled{line-height:26px;padding:0 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px) local,var(--card)}
+.ir{margin-bottom:6px}
+.prev{max-width:200px;margin-bottom:8px}
+.srch{margin:0 0 14px}
+/* maandkalender */
+.wk{background:var(--card);border:1px solid var(--line);margin-bottom:12px;cursor:pointer}
+.wk.now{border-left:4px solid var(--red)}
+.wkh{display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wkh b{font:400 19px var(--serif)}.wkh .g{color:var(--mut);font-size:14px}
+.nowtag{color:var(--red);font-size:13px;font-weight:600}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:0 12px 12px}
+.mini figure{margin:0;min-width:0}.mini .ph{aspect-ratio:1}
+.mini figcaption{font-size:13px;line-height:1.25;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.none{padding:0 12px 12px;margin:0}
+/* navigatie */
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;border:0;background:none;color:var(--mut);font:600 11.5px var(--sans);cursor:pointer}
+nav button.on{color:var(--blue)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+code{background:var(--tint);padding:2px 6px;border-radius:3px;word-break:break-all}
+</style></head><body>
+<header class="top gh"><div class="in"><h1>Ons kookboek</h1></div></header>
+<main id="app"></main>
 <script>
 const SB_URL='https://peyvjmzqkojuslxaqxvj.supabase.co',SB_KEY='sb_publishable_65KmJ2HC70og6dpmQ-xJpQ_NOurzDsz';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const UNITS=['g','kg','ml','l','el','tl','stuk','blik','pak'],DAYS=['Ma','Di','Wo','Do','Vr','Za','Zo'];
+const UNITS=['g','kg','ml','l','el','tl','stuk','blik','pak'];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
 const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
 const monday=d=>{d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
-let S={tab:'menu',hh:null,user:null,recipes:[],plan:[],extras:[],edit:null,draft:{},week:monday(new Date()),
-  prefs:{repeatDays:60,max:{},avoid:[],prefer:[]}};
+const isoWeek=date=>{const d=new Date(date.getTime());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)};
+const fmt=(s,o)=>new Date(s+'T12:00').toLocaleDateString('nl-BE',o);
+const range=w=>{const e=addD(w,6),a=new Date(w+'T12:00'),b=new Date(e+'T12:00');
+  return a.getMonth()==b.getMonth()?`${a.getDate()}–${fmt(e,{day:'numeric',month:'long'})}`:`${fmt(w,{day:'numeric',month:'short'})} – ${fmt(e,{day:'numeric',month:'short'})}`};
+const wrel=w=>{const n=Math.round((new Date(w+'T12:00')-new Date(monday(new Date())+'T12:00'))/6048e5);
+  return n==0?'Deze week':n==1?'Volgende week':n==-1?'Vorige week':'Week '+isoWeek(new Date(w+'T12:00'))};
+/* in het weekend plan je meestal de volgende week */
+const defW=()=>{const t=new Date(),m=monday(t);return t.getDay()%6==0?addD(m,7):m};
+let S={tab:'menu',hh:null,user:null,recipes:[],plan:[],extras:[],edit:null,draft:{},week:defW(),n:null,q:'',
+  cal:{y:new Date().getFullYear(),m:new Date().getMonth()},
+  prefs:{repeatDays:60,max:{},avoid:[],prefer:[],count:5}};
 const rec=id=>S.recipes.find(r=>r.id==id);
 const photo=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+const msg=t=>{const e=$('#msg');if(e)e.textContent=t};
+/* een week bestaat uit n "plaatsen" (week-start + 0..n-1); de dagen zelf worden niet getoond */
+const saved=()=>S.plan.filter(p=>p.day>=S.week&&p.day<addD(S.week,7));
+const slotOf=d=>Math.round((new Date(d+'T12:00')-new Date(S.week+'T12:00'))/864e5);
+const nOf=()=>S.n??(Math.max(0,...saved().map(p=>slotOf(p.day)+1))||S.prefs.count);
 const cur=d=>S.draft[d]!==undefined?S.draft[d]:(S.plan.find(p=>p.day==d)||{}).recipe_id;
-const weekMap=()=>{const m={};for(let i=0;i<7;i++){const d=addD(S.week,i),c=cur(d);if(c)m[d]=c}return m};
+const weekMap=()=>{const m={},n=nOf();for(let i=0;i<n;i++){const d=addD(S.week,i),c=cur(d);if(c&&rec(c))m[d]=c}return m};
+function setWeek(w){S.week=w;S.draft={};S.n=null;render()}
 
 /* ---------- inloggen & gezin ---------- */
 async function init(){
@@ -47,10 +114,10 @@ async function init(){
   if(!m)return join();
   S.hh=m.household_id;await load();render();
 }
-function login(msg=''){app.innerHTML=`<h2>Weekmenu</h2><div class=card>
-<input id=em type=email placeholder="E-mail" style="width:100%;margin-bottom:8px">
-<input id=pw type=password placeholder="Wachtwoord (min. 6 tekens)" style="width:100%">
-<p class=mut>${msg}</p><div class=row><button class="b p g" onclick="auth(0)">Inloggen</button>
+function login(msg=''){app.innerHTML=`<div class=kaart><h2>Welkom</h2><p class=mut>Log in of maak een account om je kookboek te openen.</p>
+<label class=lb for=em>E-mail</label><input id=em type=email autocomplete=username>
+<label class=lb for=pw>Wachtwoord <span>(minstens 6 tekens)</span></label><input id=pw type=password autocomplete=current-password>
+<p class=mut role=status>${msg}</p><div class=row><button class="b p g" onclick="auth(0)">Inloggen</button>
 <button class="b g" onclick="auth(1)">Account maken</button></div></div>`}
 async function auth(up){
   const c={email:$('#em').value,password:$('#pw').value};
@@ -59,10 +126,10 @@ async function auth(up){
   else if(!data.session)login('Bevestig je e-mailadres en log daarna in.');
   else init();
 }
-function join(){app.innerHTML=`<h2>Gezin</h2><div class=card>
-<button class="b p" style="width:100%" onclick="newHH()">Nieuw gezin starten</button>
-<p class=mut>Of voer de gezinscode van een gezinslid in:</p>
-<div class=row><input id=code class=g placeholder="Gezinscode"><button class=b onclick="joinHH()">Toevoegen</button></div></div>`}
+function join(){app.innerHTML=`<div class=kaart><h2>Gezin</h2><p class=mut>Start een nieuw gezin, of voeg je toe aan een bestaand gezin met de code van een gezinslid.</p>
+<button class="b p" style="width:100%;margin:8px 0 6px" onclick="newHH()">Nieuw gezin starten</button>
+<label class=lb for=code>Gezinscode van een gezinslid</label>
+<div class=row><input id=code class=g><button class=b onclick="joinHH()">Toevoegen</button></div></div>`}
 async function newHH(){const{error}=await sb.from('members').insert({household_id:crypto.randomUUID()});error?alert(error.message):init()}
 async function joinHH(){const{error}=await sb.from('members').insert({household_id:$('#code').value.trim()});error?alert(error.message):init()}
 async function load(){
@@ -71,21 +138,36 @@ async function load(){
   S.recipes=r.data||[];S.plan=p.data||[];S.extras=x.data||[];
   if(f.data)S.prefs={...S.prefs,...f.data.data};
 }
+
+/* ---------- weergave ---------- */
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const TABS=[
+ ['menu','Menu','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/>'],
+ ['cal','Kalender','<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['rec','Recepten','<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H18v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H18v-5"/>'],
+ ['shop','Winkel','<path d="M4 9h16l-1.6 10a1.5 1.5 0 0 1-1.5 1.3H7.1A1.5 1.5 0 0 1 5.6 19zM9 9l3-5 3 5"/>'],
+ ['set','Regels','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']];
 function render(){
-  const V={menu:vMenu,rec:vRec,shop:vShop,set:vSet};
-  app.innerHTML=V[S.tab]()+`<nav>${[['menu','Menu'],['rec','Recepten'],['shop','Boodschappen'],['set','Regels']]
-    .map(([k,l])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';S.edit=null;render()">${l}</button>`).join('')}</nav>`;
+  const V={menu:vMenu,cal:vCal,rec:vRec,shop:vShop,set:vSet};
+  app.innerHTML=V[S.tab]()+`<nav>${TABS.map(([k,l,i])=>`<button class="${S.tab==k?'on':''}" ${S.tab==k?'aria-current=page':''} onclick="go('${k}')">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
 }
+function go(t){S.tab=t;S.edit=null;render();scrollTo(0,0)}
+const tags=r=>(r.categories||[]).map(c=>`<span class=tag>${esc(c)}</span>`).join('');
+const img=r=>r.photo?`<img class=ph src="${photo(r.photo)}" alt="" loading=lazy>`:`<div class="ph gh"></div>`;
 
 /* ---------- menu & generator ---------- */
 function vMenu(){
-  const days=[...Array(7)].map((_,i)=>addD(S.week,i));
-  return `<div class=row><button class=b onclick="S.week=addD(S.week,-7);S.draft={};render()">‹</button>
-<b class=g style="text-align:center">Week van ${S.week}</b><button class=b onclick="S.week=addD(S.week,7);S.draft={};render()">›</button></div>`
-  +days.map((d,i)=>{const r=rec(cur(d));return `<div class="card row">${r&&r.photo?`<img class=th src="${photo(r.photo)}" alt="">`:''}
-<div class=g><span class=mut>${DAYS[i]} ${d.slice(8)}/${d.slice(5,7)}</span><br><b>${r?esc(r.name):'Nog niets gepland'}</b></div>
-<button class=b title="Ander voorstel" onclick="swap('${d}')">↻</button></div>`}).join('')
-  +`<div class=row><button class="b g" onclick="gen()">Genereer week</button><button class="b p g" onclick="saveWeek()">Bewaar menu</button></div><p class=mut id=msg></p>`;
+  const n=nOf(),days=[...Array(n)].map((_,i)=>addD(S.week,i)),filled=days.filter(d=>rec(cur(d))).length;
+  const tile=d=>{const r=rec(cur(d));
+    return r?`<article class=tile><div class=pw>${img(r)}<button class=swap aria-label="Ander voorstel voor ${esc(r.name)}" onclick="swap('${d}')">↻</button></div><h3>${esc(r.name)}</h3><p class=tags>${tags(r)}</p></article>`
+    :`<article class="tile blank"><div class=ph></div><button class=b onclick="swap('${d}')">Voorstel</button></article>`};
+  return `<div class=wkbar><button class="b ib" aria-label="Vorige week" onclick="setWeek(addD(S.week,-7))">‹</button>
+<div class=g><h2>${wrel(S.week)}</h2><p class=mut>week ${isoWeek(new Date(S.week+'T12:00'))}, ${range(S.week)}</p></div>
+<button class="b ib" aria-label="Volgende week" onclick="setWeek(addD(S.week,7))">›</button></div>
+<div class=count><span id=cl>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
+<button aria-label="Minder gerechten" onclick="setN(-1)">−</button><output>${n}</output><button aria-label="Meer gerechten" onclick="setN(1)">+</button></div></div>
+${filled?`<div class=grid>${days.map(tile).join('')}</div>`:`<p class=empty>Nog geen menu voor deze week. Kies hoeveel gerechten je wil en tik op “Genereer week”.</p>`}
+<div class="row actions"><button class="b g" onclick="gen()">Genereer week</button><button class="b p g" onclick="saveWeek()">Bewaar menu</button></div><p class=mut id=msg role=status></p>`;
 }
 function bad(r,day,ch){
   const P=S.prefs,ing=r.ingredients.map(i=>i.name.toLowerCase());
@@ -102,46 +184,79 @@ function pick(day,ch,not){
   const w=c.map(r=>S.prefs.prefer.some(p=>r.ingredients.some(i=>i.name.toLowerCase().includes(p)))?4:1);
   let x=Math.random()*w.reduce((a,b)=>a+b);return c[w.findIndex(v=>(x-=v)<0)];
 }
+function setN(k){
+  const o=nOf(),n=Math.min(7,Math.max(1,o+k));if(n==o)return;
+  S.n=n;
+  if(k<0)S.draft[addD(S.week,n)]=null;
+  else{const d=addD(S.week,n-1);if(!cur(d)){const r=pick(d,weekMap());if(r)S.draft[d]=r.id}}
+  render();
+}
 function swap(d){
   const m=weekMap(),r=pick(d,m,m[d]);
-  if(!r){render();$('#msg').textContent='Geen ander recept dat aan de regels voldoet.';return}
+  if(!r)return msg('Geen ander gerecht dat aan de regels voldoet.');
   S.draft[d]=r.id;render();
 }
 function gen(){
+  const n=nOf();
   for(let t=0;t<60;t++){
     const m={};let fail=0;
-    for(let i=0;i<7;i++){const d=addD(S.week,i),r=pick(d,m);if(!r){fail=1;break}m[d]=r.id}
+    for(let i=0;i<n;i++){const d=addD(S.week,i),r=pick(d,m);if(!r){fail=1;break}m[d]=r.id}
     if(!fail){S.draft=m;return render()}
   }
-  render();$('#msg').textContent='Lukt niet met de huidige regels. Voeg recepten toe of versoepel de regels.';
+  msg('Lukt niet met de huidige regels. Voeg recepten toe of versoepel de regels.');
 }
 async function saveWeek(){
-  const rows=Object.entries(weekMap()).map(([day,recipe_id])=>({household_id:S.hh,day,recipe_id}));
-  const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});
-  if(error)return alert(error.message);S.draft={};await load();render();$('#msg').textContent='Menu bewaard.';
+  const n=nOf(),rows=Object.entries(weekMap()).map(([day,recipe_id])=>({household_id:S.hh,day,recipe_id}));
+  if(rows.length){const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});if(error)return alert(error.message)}
+  const{error:e2}=await sb.from('plan').delete().eq('household_id',S.hh).gte('day',addD(S.week,n)).lt('day',addD(S.week,7));
+  if(e2)return alert(e2.message);
+  S.draft={};await load();render();msg('Menu bewaard.');
+}
+
+/* ---------- maandkalender ---------- */
+function calGo(k){let{y,m}=S.cal;m+=k;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render()}
+function openWeek(w){S.tab='menu';setWeek(w);scrollTo(0,0)}
+function vCal(){
+  const{y,m}=S.cal,last=iso(new Date(y,m+1,0)),now=monday(new Date());let h='';
+  for(let w=monday(new Date(y,m,1));w<=last;w=addD(w,7)){
+    const R=S.plan.filter(p=>p.day>=w&&p.day<addD(w,7)).sort((a,b)=>a.day<b.day?-1:1).map(p=>rec(p.recipe_id)).filter(Boolean);
+    h+=`<article class="wk${w==now?' now':''}" onclick="openWeek('${w}')"><button class=wkh><b>Week ${isoWeek(new Date(w+'T12:00'))}</b><span class=g>${range(w)}</span>${w==now?'<span class=nowtag>deze week</span>':''}</button>`
+      +(R.length?`<div class=mini>${R.map(r=>`<figure>${img(r)}<figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>`:`<p class="mut none">Niets gepland</p>`)+`</article>`;
+  }
+  return `<div class=wkbar><button class="b ib" aria-label="Vorige maand" onclick="calGo(-1)">‹</button>
+<h2 class=g style="text-align:center">${new Date(y,m,1).toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h2>
+<button class="b ib" aria-label="Volgende maand" onclick="calGo(1)">›</button></div>${h}`;
 }
 
 /* ---------- recepten ---------- */
+function recList(){
+  const q=S.q.trim().toLowerCase();
+  const L=S.recipes.filter(r=>!q||[r.name,...r.categories,...r.ingredients.map(i=>i.name)].join(' ').toLowerCase().includes(q));
+  if(!L.length)return `<p class=empty>${S.recipes.length?'Geen recepten gevonden.':'Nog geen recepten. Voeg je eerste recept toe.'}</p>`;
+  return `<div class=grid>${L.map(r=>`<div class=tile role=button tabindex=0 onclick="editRec('${r.id}')" onkeydown="if(event.key==='Enter')this.click()">${img(r)}<h3>${esc(r.name)}</h3><p class=tags>${tags(r)}</p></div>`).join('')}</div>`;
+}
+function filterRec(v){S.q=v;$('#rl').innerHTML=recList()}
+function editRec(id){S.edit=structuredClone(rec(id));if(!S.edit.ingredients.length)S.edit.ingredients.push({});render()}
 function vRec(){
   if(S.edit)return vForm();
-  return `<div class=row><h2 class=g>Recepten</h2><button class="b p" onclick="S.edit={ingredients:[{}],categories:[]};render()">Nieuw recept</button></div>`
-  +(S.recipes.map(r=>`<div class="card row" onclick="S.edit=structuredClone(rec('${r.id}'));render()">${r.photo?`<img class=th src="${photo(r.photo)}" alt="">`:''}
-<div class=g><b>${esc(r.name)}</b><br>${r.categories.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div></div>`).join('')||'<p class=mut>Nog geen recepten. Voeg je eerste recept toe.</p>');
+  return `<div class=head><h2 class=g>Recepten</h2><button class="b p" onclick="S.edit={ingredients:[{}],categories:[]};render()">Nieuw recept</button></div>
+<input class=srch type=search aria-label="Zoek recepten" placeholder="Zoek op naam, categorie of ingrediënt" value="${esc(S.q)}" oninput="filterRec(this.value)"><div id=rl>${recList()}</div>`;
 }
 function vForm(){
   const e=S.edit;
-  return `<h2>${e.id?'Recept wijzigen':'Nieuw recept'}</h2><div class=card>
-<input id=n style="width:100%;margin-bottom:8px" placeholder="Naam" value="${esc(e.name)}">
-<input id=c style="width:100%" placeholder="Categorieën, gescheiden door komma (pasta, vis, ...)" value="${esc((e.categories||[]).join(', '))}">
-<p class=mut>Ingrediënten</p>
-${e.ingredients.map((i,k)=>`<div class="row ir" style="margin-bottom:6px"><input class=q type=number step=any style="width:70px" placeholder="Aantal" value="${i.qty??''}">
-<select class=u>${['',...UNITS].map(u=>`<option ${u==i.unit?'selected':''}>${u}</option>`).join('')}</select>
-<input class="g nm" placeholder="Ingrediënt" value="${esc(i.name)}"><button class=b aria-label="Verwijder" onclick="collect();S.edit.ingredients.splice(${k},1);render()">✕</button></div>`).join('')}
+  return `<div class=kaart><h2>${e.id?'Recept wijzigen':'Nieuw recept'}</h2>
+<label class=lb for=n>Naam</label><input id=n value="${esc(e.name)}">
+<label class=lb for=c>Categorieën <span>(gescheiden door een komma, bv. pasta, vegetarisch)</span></label><input id=c value="${esc((e.categories||[]).join(', '))}">
+<p class=lb>Ingrediënten</p>
+${e.ingredients.map((i,k)=>`<div class="row ir"><input class=q type=number step=any style="width:70px" aria-label="Aantal" placeholder="Aantal" value="${i.qty??''}">
+<select class=u aria-label="Eenheid">${['',...UNITS].map(u=>`<option ${u==i.unit?'selected':''}>${u}</option>`).join('')}</select>
+<input class="g nm" aria-label="Ingrediënt" placeholder="Ingrediënt" value="${esc(i.name)}"><button class="b ib" aria-label="Verwijder ingrediënt" onclick="collect();S.edit.ingredients.splice(${k},1);render()">✕</button></div>`).join('')}
 <button class=b onclick="collect();S.edit.ingredients.push({});render()">Ingrediënt toevoegen</button>
-<textarea id=o rows=3 style="width:100%;margin:8px 0" placeholder="Opmerkingen">${esc(e.notes)}</textarea>
-<p class=mut>Foto ${e.photo?'(er staat al een foto; kies een nieuwe om te vervangen)':''}</p><input id=f type=file accept="image/*">
-<div class=row style="margin-top:12px"><button class="b p g" onclick="saveRec()">Bewaar recept</button>
-${e.id?`<button class=b onclick="delRec()">Verwijder</button>`:''}<button class=b onclick="S.edit=null;render()">Annuleer</button></div></div>`;
+<label class=lb for=o>Opmerkingen</label><textarea id=o class=ruled rows=4>${esc(e.notes)}</textarea>
+<label class=lb for=f>Foto <span>${e.photo?'(kies een nieuwe om de huidige te vervangen)':''}</span></label>
+${e.photo?`<img class="ph prev" src="${photo(e.photo)}" alt="Huidige foto">`:''}<input id=f type=file accept="image/*">
+<div class="row wrap" style="margin-top:16px"><button class="b p" style="flex:1 1 100%" onclick="saveRec()">Bewaar recept</button>
+${e.id?`<button class="b d g" onclick="delRec()">Verwijder</button>`:''}<button class="b g" onclick="S.edit=null;render()">Annuleer</button></div></div>`;
 }
 function collect(){
   const e=S.edit;e.name=$('#n').value;e.notes=$('#o').value;
@@ -174,11 +289,11 @@ function vShop(){
     const k=i.name.toLowerCase()+'|'+(i.unit||'');t[k]=t[k]||{n:i.name,u:i.unit,q:0};t[k].q+=i.qty||0;
   }
   const L=Object.values(t).sort((a,b)=>a.n.localeCompare(b.n));
-  return `<h2>Boodschappen</h2><p class=mut>Voor het menu van de week van ${S.week} (wissel van week in het tabblad Menu).</p><div class=card>`
-  +(L.map(x=>`<label class=row><input type=checkbox><span>${x.q?+x.q.toFixed(2)+' '+(x.u||''):''} ${esc(x.n)}</span></label>`).join('')||'<p class=mut>Geen menu voor deze week.</p>')
-  +`</div><h2>Extra</h2><div class=card>`
-  +S.extras.map(x=>`<div class=row><label class="row g"><input type=checkbox><span>${esc(x.item)}</span></label><button class=b aria-label="Verwijder" onclick="delX('${x.id}')">✕</button></div>`).join('')
-  +`<div class=row style="margin-top:6px"><input id=x class=g placeholder="Extra item (bv. wc-papier)"><button class=b onclick="addX()">Toevoegen</button></div></div>`;
+  return `<h2>Boodschappen</h2><p class=mut>Voor het menu van ${wrel(S.week).toLowerCase()} (${range(S.week)}). Wissel van week in het tabblad Menu.</p><div class=kaart style="margin-top:12px">`
+  +(L.map(x=>`<label class=row style="margin:6px 0"><input type=checkbox><span>${x.q?+x.q.toFixed(2)+' '+(x.u||''):''} ${esc(x.n)}</span></label>`).join('')||'<p class=mut>Geen menu voor deze week.</p>')
+  +`</div><h2 style="margin-top:22px">Extra</h2><div class=kaart style="margin-top:12px">`
+  +S.extras.map(x=>`<div class=row style="margin:6px 0"><label class="row g"><input type=checkbox><span>${esc(x.item)}</span></label><button class="b ib" aria-label="Verwijder ${esc(x.item)}" onclick="delX('${x.id}')">✕</button></div>`).join('')
+  +`<div class=row style="margin-top:10px"><input id=x class=g aria-label="Extra item" placeholder="Extra item (bv. wc-papier)"><button class=b onclick="addX()">Toevoegen</button></div></div>`;
 }
 async function addX(){const v=$('#x').value.trim();if(!v)return;await sb.from('extras').insert({household_id:S.hh,item:v});await load();render()}
 async function delX(id){await sb.from('extras').delete().eq('id',id);await load();render()}
@@ -186,20 +301,22 @@ async function delX(id){await sb.from('extras').delete().eq('id',id);await load(
 /* ---------- regels ---------- */
 function vSet(){
   const P=S.prefs;
-  return `<h2>Regels voor het menu</h2><div class=card>
-<label>Gerecht niet herhalen binnen <input id=rd type=number style="width:70px" value="${P.repeatDays}"> dagen</label>
-<p class=mut>Maximum per week per categorie (één per lijn, bv. pasta=2)</p>
-<textarea id=mx rows=3 style="width:100%">${Object.entries(P.max).map(([k,v])=>k+'='+v).join('\n')}</textarea>
-<p class=mut>Ingrediënten vermijden (komma's)</p><input id=av style="width:100%" value="${esc(P.avoid.join(', '))}">
-<p class=mut>Ingrediënten liever vaker (komma's)</p><input id=pf style="width:100%" value="${esc(P.prefer.join(', '))}">
-<button class="b p" style="margin-top:10px" onclick="savePrefs()">Bewaar regels</button></div>
-<h2>Gezin</h2><div class=card><p class=mut>Gezinscode om iemand toe te voegen:</p><code>${S.hh}</code></div>
-<div class=row><button class="b g" onclick="exp()">Back-up downloaden</button><button class="b g" onclick="sb.auth.signOut().then(()=>location.reload())">Uitloggen</button></div>`;
+  return `<h2>Regels voor het menu</h2><div class=kaart style="margin-top:12px">
+<label class=lb for=cn style="margin-top:0">Standaard aantal gerechten per week</label><input id=cn type=number min=1 max=7 style="width:90px" value="${P.count}">
+<label class=lb for=rd>Gerecht niet herhalen binnen (dagen)</label><input id=rd type=number style="width:90px" value="${P.repeatDays}">
+<label class=lb for=mx>Maximum per categorie <span>(één per lijn, bv. pasta=2)</span></label>
+<textarea id=mx rows=3>${Object.entries(P.max).map(([k,v])=>k+'='+v).join('\n')}</textarea>
+<label class=lb for=av>Ingrediënten vermijden <span>(gescheiden door komma's)</span></label><input id=av value="${esc(P.avoid.join(', '))}">
+<label class=lb for=pf>Ingrediënten die vaker mogen voorkomen <span>(komma's)</span></label><input id=pf value="${esc(P.prefer.join(', '))}">
+<button class="b p" style="margin-top:16px" onclick="savePrefs()">Bewaar regels</button></div>
+<h2 style="margin-top:22px">Gezin</h2><div class=kaart style="margin-top:12px"><p class=mut style="margin-top:0">Gezinscode om iemand toe te voegen:</p>
+<div class=row><code class=g>${S.hh}</code><button class=b onclick="navigator.clipboard.writeText(S.hh).then(()=>alert('Gezinscode gekopieerd.'))">Kopieer</button></div></div>
+<div class=row style="margin-top:18px"><button class="b g" onclick="exp()">Back-up downloaden</button><button class="b g" onclick="sb.auth.signOut().then(()=>location.reload())">Uitloggen</button></div>`;
 }
 async function savePrefs(){
   const l=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),max={};
   $('#mx').value.split('\n').forEach(x=>{const[a,b]=x.split('=');if(a&&+b)max[a.trim().toLowerCase()]=+b});
-  S.prefs={repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
+  S.prefs={...S.prefs,count:Math.min(7,Math.max(1,+$('#cn').value||5)),repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
   const{error}=await sb.from('prefs').upsert({household_id:S.hh,data:S.prefs});alert(error?error.message:'Regels bewaard.');
 }
 function exp(){
