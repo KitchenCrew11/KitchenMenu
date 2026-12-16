@@ -289,6 +289,8 @@ const counts=p=>!S.prefs.onlyCooked||p.cooked||p.day>=thisMon();
 function bad(r,day,ch){
   const P=S.prefs,ing=r.ingredients.map(i=>(i.name||'').toLowerCase());
   if(P.avoid.some(a=>ing.some(n=>n.includes(a))))return 1;
+  /* binnen dezelfde week nooit tweemaal hetzelfde gerecht, ongeacht de herhaalregel */
+  if(Object.entries(ch).some(([d,id])=>d!=day&&id==r.id))return 1;
   const w0=S.week,w1=addD(w0,7);
   const used=[...S.plan.filter(p=>(p.day<w0||p.day>=w1)&&counts(p)).map(p=>[p.day,p.recipe_id]),...Object.entries(ch).filter(([d])=>d!=day)];
   if(used.some(([d,id])=>id==r.id&&Math.abs((new Date(d)-new Date(day))/864e5)<P.repeatDays))return 1;
