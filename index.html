@@ -2,6 +2,8 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFD56B">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kookboek">
 <title>Ons kookboek</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -37,6 +39,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#F2B632;flex:none;margi
 .seg{display:flex;gap:4px;padding:4px;height:52px;margin-top:16px;border:1.5px solid var(--line2);border-radius:999px;background:var(--track)}
 .seg button{flex:1;border:0;border-radius:999px;background:none;font:600 15px var(--font);color:var(--ink)}
 .seg button.on{background:var(--seg);font-weight:800;box-shadow:0 1px 3px rgba(43,36,17,.18)}
+.offl{margin:0 0 12px;padding:8px 14px;border-radius:14px;background:#FDE9C9;color:#6B4A0E;font-size:13px;font-weight:600}
+.pers{display:inline-flex;align-items:center;margin-top:6px;background:var(--soft);border-radius:999px}.pers button{width:30px;height:30px;border:0;background:none;color:var(--ink);font-size:17px;padding:0;border-radius:999px}.pers span{font-size:12px;font-weight:700;min-width:50px;text-align:center}
 .cnt{display:flex;align-items:center;gap:8px;margin-top:10px}.cnt>span{font-size:14px;font-weight:600;color:var(--mut)}
 .step{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 1px 3px rgba(43,36,17,.12)}
 .step button{width:44px;height:40px;border:0;background:none;color:var(--ink);font-size:20px;padding:0;border-radius:999px}
@@ -47,7 +51,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#F2B632;flex:none;margi
 .ph{display:flex;align-items:center;justify-content:center}
 img.ph{object-fit:cover;width:100%;height:100%;display:block}
 .dph{height:104px;border-radius:20px 20px 0 0;overflow:hidden;cursor:pointer}
-.dph.art{padding-top:14px}
+.dph.art{display:flex;align-items:center;justify-content:center;padding:0}
 .fl{position:absolute;top:-13px;right:-5px;display:flex;padding:2px;background:#fff;border-radius:999px;box-shadow:0 2px 6px rgba(43,36,17,.25)}
 .fl button,.rb{border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
 .fl button{width:32px;height:32px}
@@ -172,7 +176,7 @@ const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let S={tab:'menu',mode:'week',hh:null,user:null,recipes:[],plan:[],baby:[],extras:[],edit:null,view:null,from:'rec',
   draft:{},bdraft:null,undo:null,week:defW(),n:null,q:'',f:[],fo:false,sheet:null,sq:'',shop:'all',hue:ls.get('hue',42),
   cal:{y:new Date().getFullYear(),m:new Date().getMonth()},chk:new Set(ls.get('chk',[])),
-  prefs:{repeatDays:60,max:{},avoid:[],prefer:[],count:5,onlyCooked:true,babyRepeat:false}};
+  prefs:{persons:4,repeatDays:60,max:{},avoid:[],prefer:[],count:5,onlyCooked:true,babyRepeat:false}};
 const rec=id=>S.recipes.find(r=>r.id==id);
 const photo=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)};
@@ -208,11 +212,12 @@ const metaOf=r=>(r.categories||[]).slice(0,2).map(cap).join(', ');
 
 /* ---------- inloggen & gezin ---------- */
 async function init(){
-  const{data:{session}}=await sb.auth.getSession();
-  if(!session)return login();
+  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(!session){if(!navigator.onLine&&offlineStart())return;return login()}
   S.user=session.user;
   const h=S.user.user_metadata?.hue;if(h!=null&&h!=S.hue){S.hue=h;ls.set('hue',h);applyTheme(h)}
-  const{data:m}=await sb.from('members').select('household_id').eq('user_id',S.user.id).limit(1).maybeSingle();
+  let m=null,er=null;try{const r=await sb.from('members').select('household_id').eq('user_id',S.user.id).limit(1).maybeSingle();m=r.data;er=r.error}catch(e){er=e}
+  if(er){if(offlineStart())return;return alert('Geen verbinding met de server: '+er.message)}
   if(!m)return join();
   S.hh=m.household_id;await load();render();
 }
@@ -234,12 +239,23 @@ function join(){app.className='';app.innerHTML=`<div class=kaart style="margin-t
 <div class=row><input id=code class=g><button class=b onclick="joinHH()">Toevoegen</button></div></div>`}
 async function newHH(){const{error}=await sb.from('members').insert({household_id:crypto.randomUUID()});error?alert(error.message):init()}
 async function joinHH(){const{error}=await sb.from('members').insert({household_id:$('#code').value.trim()});error?alert(error.message):init()}
+/* offline: laatst bekende gegevens bewaren en tonen (alleen lezen) */
+function offlineStart(){
+  const z=ls.get('snap',null);if(!z||!z.hh)return false;
+  S.hh=z.hh;S.recipes=z.recipes;S.plan=z.plan;S.baby=z.baby;S.extras=z.extras;if(z.prefs)S.prefs={...S.prefs,...z.prefs};
+  S.offline=true;render();return true;
+}
 async function load(){
   const q=t=>sb.from(t).select('*').eq('household_id',S.hh);
-  const[r,p,b,x,f]=await Promise.all([q('recipes').order('name'),q('plan'),q('baby_plan'),q('extras'),q('prefs').maybeSingle()]);
+  let r,p,b,x,f;
+  try{[r,p,b,x,f]=await Promise.all([q('recipes').order('name'),q('plan'),q('baby_plan'),q('extras'),q('prefs').maybeSingle()])}catch(e){S.offline=true;return false}
+  if([r,p,b,x,f].some(o=>o.error)){S.offline=true;return false}
+  S.offline=false;
   S.recipes=(r.data||[]).map(r=>({...r,categories:r.categories||[],ingredients:r.ingredients||[]}));
   S.plan=p.data||[];S.baby=b.data||[];S.extras=x.data||[];
   if(f.data)S.prefs={...S.prefs,...f.data.data};
+  ls.set('snap',{hh:S.hh,recipes:S.recipes,plan:S.plan,baby:S.baby,extras:S.extras,prefs:S.prefs});
+  return true;
 }
 
 /* ---------- weergave ---------- */
@@ -249,9 +265,13 @@ const TABS=[['menu','Menu','var(--acc)','<circle cx="12" cy="12" r="8"/><circle 
  ['shop','Winkel','#BFE0C8','<path d="M4 9h16l-1.6 10a1.5 1.5 0 0 1-1.5 1.3H7.1A1.5 1.5 0 0 1 5.6 19zM9 9l3-5 3 5"/>'],
  ['set','Regels','#DCD3EE','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']];
 function render(){
+  const y=scrollY,a=document.activeElement,aid=a&&a.id&&app.contains(a)?a.id:null,sel=aid&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
   const V={menu:vMenu,cal:vCal,rec:vRec,shop:vShop,set:vSet};
   app.className=(S.tab=='menu'?'dk':'')+(S.tab=='rec'&&!S.edit&&!S.view?' wide':'');
   app.innerHTML=V[S.tab]()+`<nav aria-label="Hoofdmenu"><div class="in">${TABS.map(([k,l,c,i])=>`<button aria-label="${l}" ${S.tab==k?'aria-current="page"':''} class="${S.tab==k?'on':''}" style="--tc:${c}" onclick="go('${k}')">${svg(i,22)}${S.tab==k?`<span>${l}</span>`:''}</button>`).join('')}</div></nav>`+(S.sheet?sheetHTML():'');
+  if(S.offline)app.insertAdjacentHTML('afterbegin','<p class=offl role=status>Offline: je ziet de laatst opgeslagen gegevens. Wijzigen kan pas weer met internet.</p>');
+  scrollTo(0,y);
+  if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
 function go(t){S.tab=t;S.edit=null;S.view=null;S.sheet=null;render();scrollTo(0,0)}
 
@@ -259,7 +279,7 @@ function go(t){S.tab=t;S.edit=null;S.view=null;S.sheet=null;render();scrollTo(0,
 const saved=()=>S.plan.filter(p=>p.day>=S.week&&p.day<addD(S.week,7));
 const slotOf=d=>Math.round((new Date(d+'T12:00')-new Date(S.week+'T12:00'))/864e5);
 const nOf=()=>S.n??(Math.max(0,...saved().map(p=>slotOf(p.day)+1))||S.prefs.count);
-const slotAt=d=>{if(S.draft[d]!==undefined)return S.draft[d];const p=S.plan.find(p=>p.day==d);return p?{id:p.id,recipe_id:p.recipe_id,pinned:!!p.pinned,cooked:!!p.cooked}:null};
+const slotAt=d=>{if(S.draft[d]!==undefined)return S.draft[d];const p=S.plan.find(p=>p.day==d);return p?{id:p.id,recipe_id:p.recipe_id,pinned:!!p.pinned,cooked:!!p.cooked,persons:p.persons||null}:null};
 const weekSlots=()=>{const m={},n=nOf();for(let i=0;i<n;i++){const d=addD(S.week,i),s=slotAt(d);if(s&&rec(s.recipe_id))m[d]=s}return m};
 const idsOf=m=>Object.fromEntries(Object.entries(m).map(([d,s])=>[d,s.recipe_id]));
 function setWeek(w){S.week=w;S.draft={};S.bdraft=null;S.undo=null;S.n=null;render()}
@@ -277,7 +297,7 @@ function vWeek(){
     return`<article class=dish><div class="dph${r.photo?'':' art'}" style="${r.photo?'':'background:'+art(r).bg}" onclick="viewRec('${r.id}')">${r.photo?pic(r):art(r).html}</div>
 <div class=fl><button class=pn aria-pressed="${!!s.pinned}" aria-label="${s.pinned?'Pin weghalen van':'Vastpinnen:'} ${esc(r.name)}" onclick="flag('${d}','pinned')"><i>${svg(I.pin,14)}</i></button>
 <button class=ck aria-pressed="${!!s.cooked}" aria-label="${s.cooked?'Niet gekookt:':'Gekookt:'} ${esc(r.name)}" onclick="flag('${d}','cooked')"><i>${svg(I.ok,14,2.4)}</i></button></div>
-<div class=dbody><h3>${esc(r.name)}</h3><div class=drow><div><div class=meta>${esc(metaOf(r))}</div>${s.cooked?'<div class=gek>Gekookt</div>':''}</div>
+<div class=dbody><h3>${esc(r.name)}</h3><div class=drow><div><div class=meta>${esc(metaOf(r))}</div>${s.cooked?'<div class=gek>Gekookt</div>':''}<div class=pers role=group aria-label="Aantal personen voor ${esc(r.name)}"><button aria-label="Minder personen" onclick="setP('${d}',-1)">−</button><span>${pers(s)} pers.</span><button aria-label="Meer personen" onclick="setP('${d}',1)">+</button></div></div>
 <button class=rb ${lock?'disabled':''} aria-label="Ander voorstel voor ${esc(r.name)}" onclick="swap('${d}')"><i>${svg(I.re)}</i></button></div></div></article>`};
   return weekHead()+`<div class=cnt><span id=cl class=g>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
 <button aria-label="Minder gerechten" onclick="setN(-1)">−</button><output>${n}</output><button aria-label="Meer gerechten" onclick="setN(1)">+</button></div></div>
@@ -303,7 +323,8 @@ function pick(day,ch,not){
   const w=c.map(r=>S.prefs.prefer.some(p=>r.ingredients.some(i=>(i.name||'').toLowerCase().includes(p)))?4:1);
   let x=Math.random()*w.reduce((a,b)=>a+b);return c[w.findIndex(v=>(x-=v)<0)];
 }
-const fresh=id=>({recipe_id:id,pinned:false,cooked:false});
+const fresh=(id,persons=null)=>({recipe_id:id,pinned:false,cooked:false,persons});
+const pers=s=>s.persons||S.prefs.persons||4;
 function setN(k){
   const o=nOf(),n=Math.min(7,Math.max(1,o+k));if(n==o)return;
   S.n=n;
@@ -315,7 +336,7 @@ function swap(d){
   const sl=weekSlots(),s=sl[d];if(s&&(s.pinned||s.cooked))return toast('Dit gerecht is vastgepind of gekookt.');
   const r=pick(d,idsOf(sl),s?.recipe_id);
   if(!r)return toast('Geen ander gerecht dat aan de regels voldoet.');
-  S.draft[d]=fresh(r.id);render();
+  S.draft[d]=fresh(r.id,s?.persons||null);render();
 }
 function gen(){
   const n=nOf(),cur=weekSlots(),lock={};
@@ -325,16 +346,23 @@ function gen(){
   for(let t=0;t<60;t++){
     const m=idsOf(lock);let f=0;
     for(const d of free){const r=pick(d,m);if(!r){f=1;break}m[d]=r.id}
-    if(!f){for(const d of free)S.draft[d]=fresh(m[d]);return render()}
+    if(!f){for(const d of free)S.draft[d]=fresh(m[d],cur[d]?.persons||null);return render()}
   }
   toast('Lukt niet met de huidige regels. Voeg recepten toe of versoepel de regels.');
 }
 async function saveWeek(){
-  const m=weekSlots(),rows=Object.entries(m).map(([day,s])=>({household_id:S.hh,day,recipe_id:s.recipe_id,pinned:!!s.pinned,cooked:!!s.cooked}));
+  const m=weekSlots(),rows=Object.entries(m).map(([day,s])=>({household_id:S.hh,day,recipe_id:s.recipe_id,pinned:!!s.pinned,cooked:!!s.cooked,persons:s.persons||null}));
   if(rows.length){const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});if(error)return fail(error)}
   const gone=saved().filter(p=>!m[p.day]).map(p=>p.id);
   if(gone.length){const{error}=await sb.from('plan').delete().in('id',gone);if(error)return fail(error)}
   S.draft={};await load();render();toast('Menu bewaard.');
+}
+/* aantal personen per gerecht: op een bewaard gerecht meteen bewaard, anders in het concept */
+async function setP(d,k){
+  const s=slotAt(d);if(!s)return;const n=Math.min(20,Math.max(1,pers(s)+k));
+  if(S.draft[d]===undefined&&s.id){const row=S.plan.find(p=>p.id==s.id),o=row.persons;row.persons=n;render();
+    const{error}=await sb.from('plan').update({persons:n}).eq('id',s.id);if(error){row.persons=o;render();fail(error)}}
+  else{S.draft[d]={...s,persons:n};render()}
 }
 /* pin of "gekookt": op een bewaard gerecht meteen bewaard, anders in het concept */
 async function flag(d,k){
@@ -452,29 +480,33 @@ function filters(){
 function vRec(){
   if(S.edit)return vForm();
   if(S.view)return vView();
-  return `<div class=row><h1 class=g>Recepten</h1><button class="b p" onclick="S.edit={ingredients:[{}],categories:[]};render()">+ Nieuw recept</button></div>
+  return `<div class=row><h1 class=g>Recepten</h1><button class="b p" onclick="S.edit={ingredients:[{}],categories:[],servings:2};render()">+ Nieuw recept</button></div>
 <div class=rlay><aside class=side><input class=srch type=search aria-label="Zoek recepten" placeholder="Zoek op naam of ingrediënt" value="${esc(S.q)}" oninput="filterRec(this.value)">
 <button class="b s ftog" style="margin-top:10px" aria-expanded="${S.fo}" onclick="S.fo=!S.fo;render()">Filters${S.f.length?' ('+S.f.length+')':''}</button>
 <div class="fbody${S.fo?' open':''}" style="margin-top:8px">${filters()}</div></aside><div id=rl style="margin-top:14px">${recList()}</div></div>`;
 }
-function viewRec(id){S.from=S.tab;S.tab='rec';S.view=id;S.edit=null;render();scrollTo(0,0)}
+function viewRec(id){S.vs=null;S.from=S.tab;S.tab='rec';S.view=id;S.edit=null;render();scrollTo(0,0)}
 function backFromView(){S.view=null;S.tab=S.from;render();scrollTo(0,0)}
 function vView(){
   const r=rec(S.view);if(!r){S.view=null;return vRec()}
   const st=(r.preparation||'').split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
+  const base=r.servings||2,pp=S.vs&&S.vs.id==r.id?S.vs.p:base,fx=pp/base;
   return `<button class="b s" onclick="backFromView()">‹ Terug</button><article class=kaart style="margin-top:12px">
 <div class=vimg>${pic(r,90)}</div><h1>${esc(r.name)}</h1><p class=tags>${tags(r)}</p>
 <div class="row wrap"><button class="b s" onclick="addTo('${r.id}',0)">+ Deze week</button><button class="b s" onclick="addTo('${r.id}',1)">+ Volgende</button><button class="b s" onclick="editRec('${r.id}')">Wijzig</button></div>
-<h3 class=sec>Ingrediënten</h3><ul>${r.ingredients.map(i=>`<li>${i.qty?+(+i.qty).toFixed(2)+' ':''}${esc(i.unit||'')} ${esc(i.name)}</li>`).join('')||'<li class=mut>Nog geen ingrediënten.</li>'}</ul>
+<h3 class=sec>Ingrediënten</h3><div class=cnt><span id=vpl class=g>Aantal personen${pp!=base?` (recept: ${base})`:''}</span><div class=step role=group aria-labelledby=vpl><button aria-label="Minder personen" onclick="vPers(-1)">−</button><output>${pp}</output><button aria-label="Meer personen" onclick="vPers(1)">+</button></div></div>
+<ul>${r.ingredients.map(i=>`<li>${i.qty?+(+i.qty*fx).toFixed(2)+' ':''}${esc(i.unit||'')} ${esc(i.name)}</li>`).join('')||'<li class=mut>Nog geen ingrediënten.</li>'}</ul>
 <h3 class=sec>Bereiding</h3>${st.length?`<ol>${st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class=mut>Nog geen bereiding. Tik op Wijzig om stappen toe te voegen.</p>'}
 ${r.notes?`<aside class=side2><b>Opmerking</b><p>${esc(r.notes)}</p></aside>`:''}</article>`;
 }
+function vPers(k){const r=rec(S.view);if(!r)return;const c=S.vs&&S.vs.id==r.id?S.vs.p:(r.servings||2);S.vs={id:r.id,p:Math.min(20,Math.max(1,c+k))};render()}
 function editRec(id){S.edit=structuredClone(rec(id));if(!S.edit.ingredients.length)S.edit.ingredients.push({});render();scrollTo(0,0)}
 function tgl(c){collect();const s=S.edit.categories,i=s.indexOf(c);i<0?s.push(c):s.splice(i,1);render()}
 function vForm(){
   const e=S.edit,cs=e.categories||[];
   return `<div class=kaart><h2>${e.id?'Recept wijzigen':'Nieuw recept'}</h2>
 <label class=lb for=n>Naam</label><input id=n value="${esc(e.name)}">
+<label class=lb for=sv>Hoeveelheden gelden voor</label><div class=row style="align-items:center"><input id=sv type=number min=1 max=20 style="width:90px" value="${e.servings||2}"><span class=mut>personen</span></div>
 <p class=lb>Categorieën</p>${CATG.map(([g,L])=>`<p class=fg>${g}</p><div class=chips>${L.map(c=>`<button type=button class="chip${cs.includes(c)?' on':''}" aria-pressed="${cs.includes(c)}" onclick="tgl('${c}')">${esc(cap(c))}</button>`).join('')}</div>`).join('')}
 <label class=lb for=c>Andere categorieën <span>(gescheiden door een komma)</span></label><input id=c value="${esc(cs.filter(c=>!KNOWN.includes(c)).join(', '))}">
 <p class=lb>Ingrediënten</p>
@@ -490,7 +522,7 @@ ${e.photo?`<img class="prev" src="${photo(e.photo)}" alt="Huidige foto">`:''}<in
 ${e.id?`<button class="b d g" onclick="delRec()">Verwijder</button>`:''}<button class="b g" onclick="S.edit=null;render()">Annuleer</button></div></div>`;
 }
 function collect(){
-  const e=S.edit;e.name=$('#n').value;e.notes=$('#o').value;e.preparation=$('#p').value;
+  const e=S.edit;e.name=$('#n').value;e.servings=Math.min(20,Math.max(1,parseInt($('#sv').value)||2));e.notes=$('#o').value;e.preparation=$('#p').value;
   const known=(e.categories||[]).filter(c=>KNOWN.includes(c)),own=$('#c').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
   e.categories=[...new Set([...known,...own])];
   e.ingredients=[...document.querySelectorAll('.ir')].map(r=>({qty:parseFloat(r.querySelector('.q').value)||null,unit:r.querySelector('.u').value,name:r.querySelector('.nm').value.trim()}));
@@ -504,7 +536,7 @@ async function up(f){
 async function saveRec(){
   collect();const e=S.edit;if(!e.name)return alert('Geef het recept een naam.');
   try{const f=$('#f').files[0];if(f)e.photo=await up(f)}catch(x){return alert('Foto uploaden mislukt: '+x.message)}
-  const row={household_id:S.hh,name:e.name,categories:e.categories,notes:e.notes,preparation:e.preparation||null,photo:e.photo||null,ingredients:e.ingredients.filter(i=>i.name)};
+  const row={household_id:S.hh,name:e.name,categories:e.categories,notes:e.notes,servings:e.servings||2,preparation:e.preparation||null,photo:e.photo||null,ingredients:e.ingredients.filter(i=>i.name)};
   if(e.id)row.id=e.id;
   const{error}=await sb.from('recipes').upsert(row);if(error)return fail(error);
   S.edit=null;await load();render();toast('Recept bewaard.');
@@ -521,19 +553,28 @@ const AISLES=[['Vlees en vis',['gehakt','kip','vlees','ham','spek','worst','zalm
  ['Groenten en fruit',['wortel','wortelen','courgette','spinazie','pastinaak','broccoli','witloof','tomaat','tomaten','ui','uien','prei','paprika','champignon','champignons','appel','appels','peer','peren','banaan','citroen','limoen','sla','komkommer','aubergine','pompoen','bloemkool','spruitjes','knoflook','gember','peterselie','basilicum','koriander','erwten','boontjes','bonen','mais','maïs','aardbei','aardbeien','fruit','groente','groenten','selder','venkel','rucola','lente-ui','sjalot','sjalotten','avocado','mango','sinaasappel']]];
 const aisleOf=n=>{const w=n.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
   for(const[a,K]of AISLES)if(K.some(k=>w.some(x=>x===k||(k.length>=4&&x.startsWith(k)))))return a;return'Overig'};
+const UN={kg:['g',1000],g:['g',1],l:['ml',1000],dl:['ml',100],cl:['ml',10],ml:['ml',1],teentje:['stuk',1],stuk:['stuk',1],'':['stuk',1]};
+const SING={uien:'ui',tomaten:'tomaat',wortelen:'wortel',wortels:'wortel',eieren:'ei',champignons:'champignon',aardappelen:'aardappel',aardappels:'aardappel',courgettes:'courgette',"paprika's":'paprika',knoflooktenen:'knoflookteen',citroenen:'citroen',limoenen:'limoen',komkommers:'komkommer',pruimtomaten:'pruimtomaat',"portobello's":'portobello',"tortilla's":'tortilla',worstjes:'worstje',kerstomaten:'kerstomaat',paddenstoelen:'paddenstoel',garnalen:'garnaal',pitabroodjes:'pitabroodje'};
+const normName=n=>(n||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/^verse?\s+/,'').replace(/\s+/g,' ').trim().split(' ').map(w=>SING[w]||w).join(' ');
+function fmtQ(q,u){
+  if(!q)return'';if(u=='g'&&q>=1000){q/=1000;u='kg'}else if(u=='ml'&&q>=1000){q/=1000;u='l'}
+  const v=(u=='g'||u=='ml')?Math.round(q):+q.toFixed(2);return v+(u&&u!='stuk'?' '+u:'')+' ';
+}
 function shopItems(){
-  const t={},add=(ids,key)=>{for(const id of ids)for(const i of rec(id)?.ingredients||[]){
-    const k=(i.name||'').toLowerCase()+'|'+(i.unit||'');t[k]=t[k]||{k,n:i.name,u:i.unit,f:0,b:0};t[k][key]+=i.qty||0;t[k]['has'+key]=1}};
-  add(Object.values(idsOf(weekSlots())),'f');add(babyRows().map(r=>r.recipe_id),'b');
+  const t={},add=(r,fx,key)=>{for(const i of r.ingredients||[]){
+    const[bu,f]=UN[(i.unit||'').toLowerCase()]||[(i.unit||'').toLowerCase(),1],nn=normName(i.name),k=nn+'|'+bu;
+    t[k]=t[k]||{k,n:i.name,u:bu,f:0,b:0};t[k][key]+=(i.qty||0)*f*fx;t[k]['has'+key]=1}};
+  for(const s of Object.values(weekSlots())){const r=rec(s.recipe_id);if(r)add(r,pers(s)/(r.servings||2),'f')}
+  for(const b of babyRows()){const r=rec(b.recipe_id);if(r)add(r,1,'b')}
   return Object.values(t).filter(x=>S.shop=='all'||(S.shop=='f'?x.hasf:x.hasb)).sort((a,b)=>a.n.localeCompare(b.n));
 }
 function chk(k){const key=S.week+'|'+k;S.chk.has(key)?S.chk.delete(key):S.chk.add(key);ls.set('chk',[...S.chk].slice(-400))}
 function vShop(){
   const L=shopItems(),G={};L.forEach(x=>(G[aisleOf(x.n)]=G[aisleOf(x.n)]||[]).push(x));
   const ord=['Groenten en fruit','Aardappelen en granen','Vlees en vis','Zuivel en eieren','Overig'];
-  const qty=x=>{const q=S.shop=='all'?x.f+x.b:S.shop=='f'?x.f:x.b;return q?+q.toFixed(2)+' '+(x.u||''):''};
+  const qty=x=>fmtQ(S.shop=='all'?x.f+x.b:S.shop=='f'?x.f:x.b,x.u);
   const tag=x=>S.shop=='all'&&x.hasb?`<span class="tag baby">${x.hasf?'Ook baby':'Baby'}</span>`:'';
-  return `<h1>Boodschappen</h1><p class=mut>Voor het menu van ${wrel(S.week).toLowerCase()} (${range(S.week)}), inclusief het baby-menu. Wissel van week in het tabblad Menu.</p>
+  return `<h1>Boodschappen</h1><p class=mut>Voor het menu van ${wrel(S.week).toLowerCase()} (${range(S.week)}), omgerekend naar het aantal personen per gerecht, inclusief het baby-menu. Gelijke ingrediënten zijn samengevoegd. Wissel van week in het tabblad Menu.</p>
 <div class=seg role=group aria-label="Filter"><button class="${S.shop=='all'?'on':''}" onclick="S.shop='all';render()">Alles</button><button class="${S.shop=='f'?'on':''}" onclick="S.shop='f';render()">Gezin</button><button class="${S.shop=='b'?'on':''}" onclick="S.shop='b';render()">Baby</button></div>
 ${L.length?ord.filter(a=>G[a]).map(a=>`<section class="kaart sec2"><h3>${a}</h3>${G[a].map(x=>`<label class=it><input type=checkbox ${S.chk.has(S.week+'|'+x.k)?'checked':''} onchange="chk(this.dataset.k)" data-k="${esc(x.k)}"><span class=t>${esc(qty(x))} ${esc(x.n)}</span>${tag(x)}</label>`).join('')}</section>`).join(''):'<p class=empty>Geen gerechten voor deze week.</p>'}
 <section class="kaart sec2"><h3>Extra</h3>${S.extras.map(x=>`<div class=it><label class="it g"><input type=checkbox><span class=t>${esc(x.item)}</span></label><button class=xb aria-label="Verwijder ${esc(x.item)}" onclick="delX('${x.id}')">${svg(I.x,18)}</button></div>`).join('')}
@@ -552,6 +593,7 @@ function vSet(){
 <div class=pre>${PRESETS.map(([n,h])=>`<button class="sw6${Math.abs(S.hue-h)<4?' on':''}" aria-label="${n}" style="background:${accent(h).bg}" onclick="setHue(${h},true)"></button>`).join('')}</div>
 <div class=prv><span class=chip style="background:var(--acc);color:var(--on)">Pasta</span><span class=chip>Vis</span><span class=chip style="background:var(--acc);color:var(--on)">${svg(I.pin,14)}</span><span class="b p" style="display:inline-flex;align-items:center">Bewaar</span></div></section>
 <section class=kaart style="margin-top:16px"><h3 style="font-size:17px;font-weight:800">Regels voor het menu</h3>
+<label class=lb for=pp>Standaard aantal personen aan tafel <span>(je past het per gerecht aan in het menu)</span></label><input id=pp type=number min=1 max=20 style="width:90px" value="${P.persons||4}">
 <label class=lb for=cn>Standaard aantal gerechten per week</label><input id=cn type=number min=1 max=7 style="width:90px" value="${P.count}">
 <label class=lb for=rd>Gerecht niet herhalen binnen (dagen)</label><input id=rd type=number style="width:90px" value="${P.repeatDays}">
 <label class=lb for=mx>Maximum per categorie <span>(één per lijn, bv. pasta=2)</span></label><textarea id=mx rows=3>${Object.entries(P.max).map(([k,v])=>k+'='+v).join('\n')}</textarea>
@@ -570,7 +612,7 @@ function readPrefs(){
   if(!$('#cn'))return;
   const l=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),max={};
   $('#mx').value.split('\n').forEach(x=>{const[a,b]=x.split('=');if(a&&+b)max[a.trim().toLowerCase()]=+b});
-  S.prefs={...S.prefs,count:Math.min(7,Math.max(1,+$('#cn').value||5)),repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
+  S.prefs={...S.prefs,persons:Math.min(20,Math.max(1,+$('#pp').value||4)),count:Math.min(7,Math.max(1,+$('#cn').value||5)),repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
 }
 async function writePrefs(){const{error}=await sb.from('prefs').upsert({household_id:S.hh,data:S.prefs});if(error)fail(error);return!error}
 async function savePrefs(){readPrefs();if(await writePrefs())toast('Regels bewaard.')}
@@ -592,12 +634,13 @@ async function importFile(f){
     const prep=Array.isArray(r.preparation)?r.preparation.join('\n'):String(r.preparation||'');
     rows.push({household_id:S.hh,name,categories:[...new Set((r.categories||[]).map(c=>String(c).trim().toLowerCase()).filter(Boolean))],
       ingredients:(r.ingredients||[]).map(i=>({qty:i.qty==null||i.qty===''?null:parseFloat(i.qty)||null,unit:String(i.unit||'').trim(),name:String(i.name||'').trim()})).filter(i=>i.name),
-      preparation:prep||null,notes:r.notes?String(r.notes):null,photo:null});
+      preparation:prep||null,notes:r.notes?String(r.notes):null,servings:Math.min(20,Math.max(1,parseInt(r.servings)||2)),photo:null});
   }
   if(!rows.length)return alert(`Niets toe te voegen. ${skip} recept(en) bestaan al.`);
   if(!confirm(`${rows.length} nieuwe recepten importeren${skip?` (${skip} overgeslagen omdat ze al bestaan)`:''}?`))return;
   for(let i=0;i<rows.length;i+=50){const{error}=await sb.from('recipes').insert(rows.slice(i,i+50));if(error)return fail(error)}
   await load();render();toast(`${rows.length} recepten geïmporteerd${skip?`, ${skip} overgeslagen`:''}.`);
 }
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
 </script></body></html>
