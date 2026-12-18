@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFD56B">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kookboek">
-<title>Ons kookboek</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oei, ik kook!"><meta property="og:title" content="Oei, ik kook!"><meta property="og:site_name" content="Oei, ik kook!"><meta property="og:description" content="Recepten, weekmenu en boodschappen voor het hele gezin."><meta property="og:type" content="website"><meta name="description" content="Recepten, weekmenu en boodschappen voor het hele gezin.">
+<title>Oei, ik kook!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -173,7 +173,7 @@ const wrel=w=>{const n=Math.round((new Date(w+'T12:00')-new Date(thisMon()+'T12:
 /* in het weekend plan je meestal de volgende week */
 const defW=()=>{const t=new Date(),m=monday(t);return t.getDay()%6==0?addD(m,7):m};
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S={tab:'menu',mode:'week',hh:null,user:null,recipes:[],plan:[],baby:[],extras:[],edit:null,view:null,from:'rec',
+let S={pos:{},tab:'menu',mode:'week',hh:null,user:null,recipes:[],plan:[],baby:[],extras:[],edit:null,view:null,from:'rec',
   draft:{},bdraft:null,undo:null,week:defW(),n:null,q:'',f:[],fo:false,sheet:null,sq:'',shop:'all',hue:ls.get('hue',42),
   cal:{y:new Date().getFullYear(),m:new Date().getMonth()},chk:new Set(ls.get('chk',[])),
   prefs:{persons:4,repeatDays:60,max:{},avoid:[],prefer:[],count:5,onlyCooked:true,babyRepeat:false}};
@@ -221,7 +221,7 @@ async function init(){
   if(!m)return join();
   S.hh=m.household_id;await load();render();
 }
-function login(msg=''){app.className='';app.innerHTML=`<div class=kaart style="margin-top:24px"><h1>Ons kookboek</h1><p class=mut>Log in of maak een account om je kookboek te openen.</p>
+function login(msg=''){app.className='';app.innerHTML=`<div class=kaart style="margin-top:24px"><h1>Oei, ik kook!</h1><p class=mut>Log in of maak een account om je kookboek te openen.</p>
 <label class=lb for=em>E-mail</label><input id=em type=email autocomplete=username>
 <label class=lb for=pw>Wachtwoord <span>(minstens 6 tekens)</span></label><input id=pw type=password autocomplete=current-password>
 <p class=mut role=status>${msg}</p><div class=row style="margin-top:8px"><button class="b p g" onclick="auth(0)">Inloggen</button>
@@ -273,7 +273,8 @@ function render(){
   scrollTo(0,y);
   if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
-function go(t){S.tab=t;S.edit=null;S.view=null;S.sheet=null;render();scrollTo(0,0)}
+const pk=()=>S.tab+(S.view?'|v':S.edit?'|e':'');
+function go(t){S.pos[pk()]=scrollY;S.tab=t;S.edit=null;S.view=null;S.sheet=null;render();scrollTo(0,S.pos[pk()]||0)}
 
 /* ---------- weekmenu ---------- */
 const saved=()=>S.plan.filter(p=>p.day>=S.week&&p.day<addD(S.week,7));
@@ -485,8 +486,8 @@ function vRec(){
 <button class="b s ftog" style="margin-top:10px" aria-expanded="${S.fo}" onclick="S.fo=!S.fo;render()">Filters${S.f.length?' ('+S.f.length+')':''}</button>
 <div class="fbody${S.fo?' open':''}" style="margin-top:8px">${filters()}</div></aside><div id=rl style="margin-top:14px">${recList()}</div></div>`;
 }
-function viewRec(id){S.vs=null;S.from=S.tab;S.tab='rec';S.view=id;S.edit=null;render();scrollTo(0,0)}
-function backFromView(){S.view=null;S.tab=S.from;render();scrollTo(0,0)}
+function viewRec(id){S.pos[pk()]=scrollY;S.vs=null;S.from=S.tab;S.tab='rec';S.view=id;S.edit=null;render();scrollTo(0,0)}
+function backFromView(){S.view=null;S.tab=S.from;render();scrollTo(0,S.pos[pk()]||0)}
 function vView(){
   const r=rec(S.view);if(!r){S.view=null;return vRec()}
   const st=(r.preparation||'').split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
@@ -500,7 +501,7 @@ function vView(){
 ${r.notes?`<aside class=side2><b>Opmerking</b><p>${esc(r.notes)}</p></aside>`:''}</article>`;
 }
 function vPers(k){const r=rec(S.view);if(!r)return;const c=S.vs&&S.vs.id==r.id?S.vs.p:(r.servings||2);S.vs={id:r.id,p:Math.min(20,Math.max(1,c+k))};render()}
-function editRec(id){S.edit=structuredClone(rec(id));if(!S.edit.ingredients.length)S.edit.ingredients.push({});render();scrollTo(0,0)}
+function editRec(id){S.pos.eb=scrollY;S.edit=structuredClone(rec(id));if(!S.edit.ingredients.length)S.edit.ingredients.push({});render();scrollTo(0,0)}
 function tgl(c){collect();const s=S.edit.categories,i=s.indexOf(c);i<0?s.push(c):s.splice(i,1);render()}
 function vForm(){
   const e=S.edit,cs=e.categories||[];
@@ -519,7 +520,7 @@ ${e.ingredients.map((i,k)=>`<div class="row ir"><input class=q type=number step=
 <label class=lb for=f>Foto <span>${e.photo?'(kies een nieuwe om de huidige te vervangen)':''}</span></label>
 ${e.photo?`<img class="prev" src="${photo(e.photo)}" alt="Huidige foto">`:''}<input id=f type=file accept="image/*">
 <div class="row wrap" style="margin-top:20px"><button class="b p" style="flex:1 1 100%" onclick="saveRec()">Bewaar recept</button>
-${e.id?`<button class="b d g" onclick="delRec()">Verwijder</button>`:''}<button class="b g" onclick="S.edit=null;render()">Annuleer</button></div></div>`;
+${e.id?`<button class="b d g" onclick="delRec()">Verwijder</button>`:''}<button class="b g" onclick="S.edit=null;render();scrollTo(0,S.pos.eb||0)">Annuleer</button></div></div>`;
 }
 function collect(){
   const e=S.edit;e.name=$('#n').value;e.servings=Math.min(20,Math.max(1,parseInt($('#sv').value)||2));e.notes=$('#o').value;e.preparation=$('#p').value;
