@@ -228,7 +228,7 @@ function login(msg=''){app.className='';app.innerHTML=`<div class=kaart style="m
 <button class="b g" onclick="auth(1)">Account maken</button></div></div>`}
 async function auth(up){
   const c={email:$('#em').value,password:$('#pw').value};
-  const{data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  const{data,error}=up?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(c);
   if(error)login(esc(error.message));
   else if(!data.session)login('Bevestig je e-mailadres en log daarna in.');
   else init();
