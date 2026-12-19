@@ -239,6 +239,20 @@ function join(){app.className='';app.innerHTML=`<div class=kaart style="margin-t
 <div class=row><input id=code class=g><button class=b onclick="joinHH()">Toevoegen</button></div></div>`}
 async function newHH(){const{error}=await sb.from('members').insert({household_id:crypto.randomUUID()});error?alert(error.message):init()}
 async function joinHH(){const{error}=await sb.from('members').insert({household_id:$('#code').value.trim()});error?alert(error.message):init()}
+/* overstappen: eerst het huidige gezin verlaten, dan lid worden van het nieuwe. Lukt dat laatste niet, dan toont init() het gezinsscherm opnieuw. */
+async function switchHH(){
+  const code=$('#swcode').value.trim().toLowerCase();
+  if(S.offline)return alert('Overstappen kan alleen met internetverbinding.');
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(code))return alert('Dit is geen geldige gezinscode. Kopieer de code bij Regels > Gezin op het toestel van een gezinslid.');
+  if(code==S.hh)return toast('Je zit al in dit gezin.');
+  if(!confirm('Overstappen naar het andere gezin?\n\nJe verlaat je huidige gezin. Ben je daar het enige lid, dan kun je de recepten en menu\'s van dat gezin daarna niet meer openen. Download eerst een back-up als je ze wilt bewaren.'))return;
+  const{data,error}=await sb.from('members').delete().eq('user_id',S.user.id).eq('household_id',S.hh).select();
+  if(error)return fail(error);
+  if(!data||!data.length)return alert('De database laat overstappen nog niet toe. Plak update-gezin.sql in Supabase > SQL Editor > Run en probeer opnieuw.');
+  const r=await sb.from('members').insert({household_id:code});
+  if(r.error){alert('Lid worden van het nieuwe gezin lukte niet: '+r.error.message+'\nJe kunt het opnieuw proberen in het gezinsscherm.');return location.reload()}
+  ls.set('snap',null);ls.set('chk',[]);location.reload();
+}
 /* offline: laatst bekende gegevens bewaren en tonen (alleen lezen) */
 function offlineStart(){
   const z=ls.get('snap',null);if(!z||!z.hh)return false;
@@ -606,7 +620,9 @@ function vSet(){
 <section class=kaart style="margin-top:16px"><h3 style="font-size:17px;font-weight:800">Recepten importeren</h3><p class=mut>Kies een JSON-bestand met recepten. Bestaande recepten (zelfde naam) worden overgeslagen, er wordt niets overschreven.</p>
 <input id=imp type=file accept=".json,application/json" hidden onchange="importFile(this.files[0]);this.value=''"><button class=b onclick="$('#imp').click()">Recepten importeren</button></section>
 <section class=kaart style="margin-top:16px"><h3 style="font-size:17px;font-weight:800">Gezin</h3><p class=mut>Gezinscode om iemand toe te voegen:</p>
-<div class=row><code class=g>${S.hh}</code><button class=b onclick="navigator.clipboard.writeText(S.hh).then(()=>toast('Gezinscode gekopieerd.'))">Kopieer</button></div></section>
+<div class=row><code class=g>${S.hh}</code><button class=b onclick="navigator.clipboard.writeText(S.hh).then(()=>toast('Gezinscode gekopieerd.'))">Kopieer</button></div>
+<label class=lb for=swcode style="margin-top:14px">Overstappen naar een ander gezin</label><p class=mut>Plak de gezinscode van een gezinslid.</p>
+<div class=row><input id=swcode class=g autocomplete=off><button class=b onclick="switchHH()">Overstappen</button></div></section>
 <div class=row style="margin-top:18px"><button class="b g" onclick="exp()">Back-up downloaden</button><button class="b g" onclick="sb.auth.signOut().then(()=>location.reload())">Uitloggen</button></div>`;
 }
 function readPrefs(){
