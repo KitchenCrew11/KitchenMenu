@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFD56B">
+<meta name="theme-color" content="#FFF5E6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oei, ik kook!"><meta property="og:title" content="Oei, ik kook!"><meta property="og:site_name" content="Oei, ik kook!"><meta property="og:description" content="Recepten, weekmenu en boodschappen voor het hele gezin."><meta property="og:type" content="website"><meta name="description" content="Recepten, weekmenu en boodschappen voor het hele gezin.">
 <title>Oei, ik kook!</title>
@@ -45,9 +45,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#F2B632;flex:none;margi
 .step{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 1px 3px rgba(43,36,17,.12)}
 .step button{width:44px;height:40px;border:0;background:none;color:var(--ink);font-size:20px;padding:0;border-radius:999px}
 .step output{min-width:20px;text-align:center;font-weight:800;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px;margin-top:26px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px;margin-top:26px;align-items:stretch}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.dish{position:relative;background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(43,36,17,.1)}
+.dish{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(43,36,17,.1)}
 .ph{display:flex;align-items:center;justify-content:center}
 img.ph{object-fit:cover;width:100%;height:100%;display:block}
 .dph{height:104px;border-radius:20px 20px 0 0;overflow:hidden;cursor:pointer}
@@ -58,9 +58,9 @@ img.ph{object-fit:cover;width:100%;height:100%;display:block}
 .fl i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal}
 .fl .pn[aria-pressed=true] i{background:var(--pin);color:#fff}
 .fl .ck[aria-pressed=true] i{background:var(--ok);color:#fff}
-.dbody{padding:10px 12px 12px}
+.dbody{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column}.dbody h3{margin:0;font-size:15px;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dbody .drow{margin-top:auto;padding-top:4px}.drow>div:first-child{min-width:0}.gkb{position:absolute;left:8px;top:76px;background:var(--ok);color:#fff;font:700 11.5px var(--font);padding:3px 10px;border-radius:999px}
 .drow{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:3px}
-.meta{font-size:12.5px;color:var(--mut)}.gek{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--okt)}
+.meta{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gek{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--okt)}
 .rb{flex:none;width:36px;height:36px;margin:0 -6px -6px 0}
 .rb i{width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
 .rb:disabled{opacity:.35;cursor:default}
@@ -191,7 +191,7 @@ function accent(h){let L=.62,rgb,fg='#2B2411';for(let i=0;i<24;i++){rgb=hsl(h,1,
 function applyTheme(h){const a=accent(h),r=document.documentElement.style;
   r.setProperty('--acc',a.bg);r.setProperty('--on',a.fg);r.setProperty('--bg',`hsl(${h} 100% 96%)`);r.setProperty('--soft',`hsl(${h} 100% 87%)`);
   r.setProperty('--track',`hsl(${h} 100% 92%)`);r.setProperty('--seg',`hsl(${h} 85% 79%)`);r.setProperty('--line',`hsl(${h} 60% 88%)`);r.setProperty('--line2',`hsl(${h} 55% 76%)`);
-  $('meta[name=theme-color]').content=a.bg}
+  $('meta[name=theme-color]').content=hex(hsl(h,1,.96))}
 async function setHue(h,commit){S.hue=h;applyTheme(h);if(commit){ls.set('hue',h);if(S.tab=='set')render();if(S.user)sb.auth.updateUser({data:{hue:h}})}}
 applyTheme(S.hue);
 
@@ -279,7 +279,7 @@ async function load(){
 }
 
 /* ---------- weergave ---------- */
-const TABS=[['menu','Menu','var(--acc)','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>'],
+const TABS=[['menu','Menu','var(--acc)','<path d="M12 3c1.9 0 3.5 1.3 3.9 3.2a4 4 0 0 1 2.1 7.5v1.3H6v-1.3a4 4 0 0 1 2.1-7.5C8.5 4.3 10.1 3 12 3z"/><path d="M6.2 17.5H18M7 21h10"/>'],
  ['cal','Kalender','#C3D6EC','<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
  ['rec','Recepten','#FBC3A0','<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H18v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H18v-5"/>'],
  ['shop','Winkel','#BFE0C8','<path d="M4 9h16l-1.6 10a1.5 1.5 0 0 1-1.5 1.3H7.1A1.5 1.5 0 0 1 5.6 19zM9 9l3-5 3 5"/>'],
@@ -315,10 +315,10 @@ function vWeek(){
   const n=nOf(),days=[...Array(n)].map((_,i)=>addD(S.week,i)),sl=weekSlots(),filled=Object.keys(sl).length;
   const tile=d=>{const s=sl[d];if(!s)return`<article class="dish blank"><div class="dph"></div><div class=dbody><button class="b s" onclick="swap('${d}')">Voorstel</button></div></article>`;
     const r=rec(s.recipe_id),lock=s.pinned||s.cooked;
-    return`<article class=dish><div class="dph${r.photo?'':' art'}" style="${r.photo?'':'background:'+art(r).bg}" onclick="viewRec('${r.id}')">${r.photo?pic(r):art(r).html}</div>
+    return`<article class=dish><div class="dph${r.photo?'':' art'}" style="${r.photo?'':'background:'+art(r).bg}" onclick="viewRec('${r.id}')">${r.photo?pic(r):art(r).html}</div>${s.cooked?'<span class=gkb>Gekookt</span>':''}
 <div class=fl><button class=pn aria-pressed="${!!s.pinned}" aria-label="${s.pinned?'Pin weghalen van':'Vastpinnen:'} ${esc(r.name)}" onclick="flag('${d}','pinned')"><i>${svg(I.pin,14)}</i></button>
 <button class=ck aria-pressed="${!!s.cooked}" aria-label="${s.cooked?'Niet gekookt:':'Gekookt:'} ${esc(r.name)}" onclick="flag('${d}','cooked')"><i>${svg(I.ok,14,2.4)}</i></button></div>
-<div class=dbody><h3>${esc(r.name)}</h3><div class=drow><div><div class=meta>${esc(metaOf(r))}</div>${s.cooked?'<div class=gek>Gekookt</div>':''}<div class=pers role=group aria-label="Aantal personen voor ${esc(r.name)}"><button aria-label="Minder personen" onclick="setP('${d}',-1)">−</button><span>${pers(s)} pers.</span><button aria-label="Meer personen" onclick="setP('${d}',1)">+</button></div></div>
+<div class=dbody><h3>${esc(r.name)}</h3><div class=drow><div><div class=meta>${esc(metaOf(r))}</div><div class=pers role=group aria-label="Aantal personen voor ${esc(r.name)}"><button aria-label="Minder personen" onclick="setP('${d}',-1)">−</button><span>${pers(s)} pers.</span><button aria-label="Meer personen" onclick="setP('${d}',1)">+</button></div></div>
 <button class=rb ${lock?'disabled':''} aria-label="Ander voorstel voor ${esc(r.name)}" onclick="swap('${d}')"><i>${svg(I.re)}</i></button></div></div></article>`};
   const em=effMax(),wk=Object.keys(mxGet('week')).length;
   return weekHead()+`<button class=chip style="margin-top:12px;min-height:36px" onclick="openSheet('rules')">Regels: ${esc(mxSum(em)||'geen')}${wk?' (week aangepast)':''}</button><div class=cnt><span id=cl class=g>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
