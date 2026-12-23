@@ -657,8 +657,11 @@ ${sec('thema','Themakleur',`<p class=mut>Sleep over de kleurenbalk of kies een v
 <div style="margin-top:12px"><input id=hue type=range min=0 max=360 value="${S.hue}" aria-label="Themakleur" oninput="setHue(+this.value,false)" onchange="setHue(+this.value,true)"></div>
 <div class=pre>${PRESETS.map(([n,h])=>`<button class="sw6${Math.abs(S.hue-h)<4?' on':''}" aria-label="${n}" style="background:${accent(h).bg}" onclick="setHue(${h},true)"></button>`).join('')}</div>
 <div class=prv><span class=chip style="background:var(--acc);color:var(--on)">Pasta</span><span class=chip>Vis</span><span class=chip style="background:var(--acc);color:var(--on)">${svg(I.pin,14)}</span><span class="b p" style="display:inline-flex;align-items:center">Bewaar</span></div>`)}
-${sec('imp','Recepten importeren',`<p class=mut>Kies een JSON-bestand met recepten. Bestaande recepten (zelfde naam) worden overgeslagen, er wordt niets overschreven.</p>
-<input id=imp type=file accept=".json,application/json" hidden onchange="importFile(this.files[0]);this.value=''"><button class=b onclick="$('#imp').click()">Recepten importeren</button>`)}
+${sec('imp','Recepten importeren',`<p class=mut><b>1.</b> Kopieer de opdracht en plak ze in Claude of ChatGPT, samen met je recept (tekst, foto of link).<br><b>2.</b> Plak het antwoord hieronder, of kies een JSON-bestand. Bestaande recepten (zelfde naam) worden overgeslagen.</p>
+<button class="b g" onclick="copyPrompt()">Kopieer opdracht voor de assistent</button>
+<label class=lb for=impt>Geplakte JSON</label><textarea id=impt rows=5 placeholder='{"recipes":[ … ]}' style="font-size:14px"></textarea>
+<div class=row style="margin-top:10px"><button class="b p" onclick="importText($('#impt').value)">Importeer</button>
+<input id=imp type=file accept=".json,application/json" hidden onchange="importFile(this.files[0]);this.value=''"><button class="b g" onclick="$('#imp').click()">Kies bestand</button></div>`)}
 ${sec('pw','Wachtwoord wijzigen',`<p class=mut>Kies een nieuw wachtwoord (minstens 6 tekens).</p>
 <div class=row><input id=npw type=password autocomplete=new-password class=g aria-label="Nieuw wachtwoord"><button class=b onclick="changePw()">Wijzig</button></div>`)}
 
@@ -678,21 +681,68 @@ function exp(){
   a.download='weekmenu-backup.json';a.click();
 }
 /* import: {"recipes":[{name,categories,ingredients:[{qty,unit,name}],preparation,notes}]} of gewoon een lijst */
-async function importFile(f){
-  if(!f)return;
-  let j;try{j=JSON.parse(await f.text())}catch(e){return alert('Dit bestand is geen geldige JSON.')}
-  const arr=Array.isArray(j)?j:j.recipes;if(!Array.isArray(arr))return alert('Geen recepten gevonden. Verwacht: {"recipes":[ ... ]}.');
-  const have=new Set(S.recipes.map(r=>r.name.trim().toLowerCase())),rows=[];let skip=0;
-  for(const r of arr){
-    const name=String(r.name||'').trim(),key=name.toLowerCase();if(!name)continue;
-    if(have.has(key)){skip++;continue}have.add(key);
+const numOf=v=>{
+  if(v==null||v==='')return{q:null,u:''};
+  if(typeof v=='number')return{q:isFinite(v)&&v>0?v:null,u:''};
+  const t=String(v).trim().replace(',','.'),m=t.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+)\s*(.*)$/);
+  if(!m)return{q:null,u:''};
+  let q=0;for(const p of m[1].split(/\s+/))q+=p.includes('/')?(+p.split('/')[0])/(+p.split('/')[1]||1):+p;
+  return{q:q>0?Math.round(q*100)/100:null,u:m[2].trim()};
+};
+function jsonFrom(t){
+  t=String(t||'').trim().replace(/^```[a-z]*\s*/i,'').replace(/\s*```$/,'');
+  try{return JSON.parse(t)}catch(e){}
+  const i=t.search(/[\[{]/),j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+  if(i>=0&&j>i)try{return JSON.parse(t.slice(i,j+1))}catch(e){}
+  return undefined;
+}
+function importPrompt(){
+  const c=allCats().join(', ');
+  return `Zet de recepten die ik je geef om naar JSON voor mijn kookboek-app. Antwoord enkel met de JSON in één codeblok, zonder uitleg.
+
+Formaat:
+{"recipes":[{"name":"Naam van het gerecht","categories":["pasta","snel"],"servings":4,"ingredients":[{"qty":200,"unit":"g","name":"spaghetti"},{"qty":1,"unit":"","name":"ui"}],"preparation":"Eerste stap.\\nTweede stap.","notes":"Optionele opmerking."}]}
+
+Regels:
+- servings is het aantal personen waarvoor de hoeveelheden gelden.
+- qty is een getal (geen tekst). Zet null als er geen hoeveelheid is, bijvoorbeeld bij "zout naar smaak".
+- unit is een van: g, kg, ml, dl, cl, l, el, tl, teentje. Laat unit leeg ("") voor stuks (1 ui, 2 eieren).
+- categories: kies enkel uit deze lijst en geef er meerdere als dat past: ${c}. Gebruik "baby" alleen voor babygerechten.
+- preparation: de stappen na elkaar, gescheiden door \\n, zonder nummering.
+- Verzin niets. Ontbreekt er info, laat dat veld dan leeg.`;
+}
+async function copyPrompt(){
+  try{await navigator.clipboard.writeText(importPrompt());toast('Opdracht gekopieerd. Plak ze in Claude of ChatGPT.')}
+  catch(e){alert(importPrompt())}
+}
+async function importFile(f){if(f)importText(await f.text())}
+async function importText(txt){
+  if(!String(txt||'').trim())return alert('Plak eerst de JSON in het vak, of kies een bestand.');
+  const j=jsonFrom(txt);
+  if(j===undefined)return alert('Dit lijkt geen geldige JSON. Controleer of je het volledige antwoord van de assistent hebt gekopieerd, van de eerste { tot de laatste }.');
+  const arr=Array.isArray(j)?j:j&&j.recipes;
+  if(!Array.isArray(arr))return alert('Geen recepten gevonden. De JSON moet beginnen met {"recipes":[ … ]}.');
+  const have=new Set(S.recipes.map(r=>r.name.trim().toLowerCase())),rows=[],bad=[];let skip=0;
+  arr.forEach((r,idx)=>{
+    const n=idx+1;
+    if(!r||typeof r!='object')return bad.push(`Recept ${n}: geen geldig recept, overgeslagen.`);
+    const name=String(r.name||'').trim(),key=name.toLowerCase(),lbl=`Recept ${n}${name?` (${name})`:''}`;
+    if(!name)return bad.push(`${lbl}: geen naam, overgeslagen.`);
+    if(have.has(key)){skip++;return}have.add(key);
+    if(!Array.isArray(r.ingredients)||!r.ingredients.length)bad.push(`${lbl}: geen ingrediënten.`);
+    const ing=[];(Array.isArray(r.ingredients)?r.ingredients:[]).forEach((i,k)=>{
+      if(typeof i=='string')i={name:i};
+      const nm=String((i&&i.name)||'').trim();if(!nm)return bad.push(`${lbl}: ingrediënt ${k+1} heeft geen naam, overgeslagen.`);
+      const {q,u}=numOf(i.qty);if(i.qty!=null&&i.qty!==''&&q==null)bad.push(`${lbl}: hoeveelheid van "${nm}" niet herkend (${String(i.qty).slice(0,20)}).`);
+      ing.push({qty:q,unit:String(i.unit||u||'').trim(),name:nm})});
+    if(r.categories!=null&&!Array.isArray(r.categories))bad.push(`${lbl}: categories moet een lijst zijn.`);
     const prep=Array.isArray(r.preparation)?r.preparation.join('\n'):String(r.preparation||'');
-    rows.push({household_id:S.hh,name,categories:[...new Set((r.categories||[]).map(c=>String(c).trim().toLowerCase()).filter(Boolean))],
-      ingredients:(r.ingredients||[]).map(i=>({qty:i.qty==null||i.qty===''?null:parseFloat(i.qty)||null,unit:String(i.unit||'').trim(),name:String(i.name||'').trim()})).filter(i=>i.name),
-      preparation:prep||null,notes:r.notes?String(r.notes):null,servings:Math.min(20,Math.max(1,parseInt(r.servings)||2)),photo:null});
-  }
-  if(!rows.length)return alert(`Niets toe te voegen. ${skip} recept(en) bestaan al.`);
-  if(!confirm(`${rows.length} nieuwe recepten importeren${skip?` (${skip} overgeslagen omdat ze al bestaan)`:''}?`))return;
+    rows.push({household_id:S.hh,name,categories:[...new Set((Array.isArray(r.categories)?r.categories:[]).map(c=>String(c).trim().toLowerCase()).filter(Boolean))],
+      ingredients:ing,preparation:prep||null,notes:r.notes?String(r.notes):null,servings:Math.min(20,Math.max(1,parseInt(r.servings)||2)),photo:null});
+  });
+  if(!rows.length)return alert(`Niets toe te voegen.${skip?` ${skip} recept(en) bestaan al.`:''}${bad.length?'\n\n'+bad.slice(0,8).join('\n'):''}`);
+  const lijst=bad.length?`\n\nLet op (${bad.length}):\n`+bad.slice(0,8).join('\n')+(bad.length>8?`\n… en ${bad.length-8} meer`:''):'';
+  if(!confirm(`${rows.length} nieuwe recepten importeren${skip?` (${skip} overgeslagen omdat ze al bestaan)`:''}?${lijst}`))return;
   for(let i=0;i<rows.length;i+=50){const{error}=await sb.from('recipes').insert(rows.slice(i,i+50));if(error)return fail(error)}
   await load();render();toast(`${rows.length} recepten geïmporteerd${skip?`, ${skip} overgeslagen`:''}.`);
 }
