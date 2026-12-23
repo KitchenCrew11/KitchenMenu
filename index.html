@@ -12,11 +12,11 @@
 :root{color-scheme:light;--bg:#FFFBEA;--card:#fff;--ink:#2B2411;--mut:#6B6240;--line:#EFE6C4;--line2:#E4D79F;
  --acc:#FFD56B;--on:#2B2411;--soft:#FFF0BF;--track:#FFF6D6;--seg:#F6E3A6;
  --pin:#F2601C;--ok:#1D7F45;--okt:#1D6B3C;--red:#B8321C;--baby:#DCE6F3;--babyt:#2F4468;--dock:#A85A42;
- --font:'DM Sans',system-ui,sans-serif;--navh:68px}
+ --font:'DM Sans',system-ui,sans-serif;--navh:90px}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 var(--font);background:var(--bg);color:var(--ink)}
-main{max-width:720px;margin:auto;padding:20px 16px 110px}
-main.dk{padding-bottom:190px}main.wide{max-width:980px}
+main{max-width:720px;margin:auto;padding:20px 16px 130px}
+main.dk{padding-bottom:215px}main.wide{max-width:980px}
 h1,h2{margin:0;font-weight:800;line-height:1.1}h1{font-size:26px}h2{font-size:24px}
 h3{margin:0;font-size:15px;font-weight:700;line-height:1.25}
 .mut{color:var(--mut);font-size:14px;margin:2px 0}
@@ -81,10 +81,16 @@ img.ph{object-fit:cover;width:100%;height:100%;display:block}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px);z-index:15;height:60px;display:flex;align-items:center;gap:4px;padding:6px;background:var(--dock);border-radius:999px;box-shadow:0 6px 16px rgba(168,90,66,.3)}
 .dock button{height:48px;padding:0 20px;border:0;border-radius:999px;background:none;color:#FFFBEA;font:700 15px var(--font);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .dock button.go{background:var(--acc);color:var(--on);font-weight:800}
-nav[aria-label=Hoofdmenu]{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav[aria-label=Hoofdmenu] .in{max-width:720px;margin:auto;height:var(--navh);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
-nav[aria-label=Hoofdmenu] button{height:48px;min-width:48px;padding:0;border:0;border-radius:999px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;font:800 14px var(--font)}
-nav[aria-label=Hoofdmenu] button.on{padding:0 16px;color:var(--ink);background:var(--tc)}
+nav[aria-label=Hoofdmenu]{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#fff,#fff) bottom/100% env(safe-area-inset-bottom) no-repeat}
+nav[aria-label=Hoofdmenu] .in{position:relative;height:64px;max-width:720px;margin:0 auto;display:flex;filter:drop-shadow(0 -2px 8px rgba(43,36,17,.08))}
+nav[aria-label=Hoofdmenu] .bar{position:absolute;left:0;top:0;width:100%;height:64px;pointer-events:none}
+nav[aria-label=Hoofdmenu] .bar path{fill:#fff}
+nav[aria-label=Hoofdmenu] .dot{position:absolute;top:-22px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+nav[aria-label=Hoofdmenu] button{position:relative;flex:1;min-width:0;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 0 10px;font:700 11px var(--font)}
+nav[aria-label=Hoofdmenu] .ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+nav[aria-label=Hoofdmenu] button.on{color:var(--ink)}
+nav[aria-label=Hoofdmenu] button.on .ic{visibility:hidden}
+nav[aria-label=Hoofdmenu] button.on .lbl{font-weight:800}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 92px);z-index:40;max-width:90vw;background:var(--ink);color:#FFFBEA;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;display:none;text-align:center}
 /* chips en filters */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -288,11 +294,28 @@ function render(){
   const y=scrollY,a=document.activeElement,aid=a&&a.id&&app.contains(a)?a.id:null,sel=aid&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
   const V={menu:vMenu,cal:vCal,rec:vRec,shop:vShop,set:vSet};
   app.className=(S.tab=='menu'?'dk':'')+(S.tab=='rec'&&!S.edit&&!S.view?' wide':'');
-  app.innerHTML=V[S.tab]()+`<nav aria-label="Hoofdmenu"><div class="in">${TABS.map(([k,l,c,i])=>`<button aria-label="${l}" ${S.tab==k?'aria-current="page"':''} class="${S.tab==k?'on':''}" style="--tc:${c}" onclick="go('${k}')">${svg(i,22)}${S.tab==k?`<span>${l}</span>`:''}</button>`).join('')}</div></nav>`+(S.sheet?sheetHTML():'');
+  app.innerHTML=V[S.tab]()+`<nav aria-label="Hoofdmenu"><div class=in><svg class=bar aria-hidden="true"><path d=""/></svg><span class=dot aria-hidden="true">${svg(TABS[Math.max(0,TABS.findIndex(t=>t[0]==S.tab))][3],26)}</span>${TABS.map(([k,l,c,i])=>`<button aria-label="${l}" ${S.tab==k?'aria-current="page"':''} class="${S.tab==k?'on':''}" onclick="go('${k}')"><span class=ic>${svg(i,22)}</span><span class=lbl>${l}</span></button>`).join('')}</div></nav>`+(S.sheet?sheetHTML():'');
   if(S.offline)app.insertAdjacentHTML('afterbegin','<p class=offl role=status>Offline: je ziet de laatst opgeslagen gegevens. Wijzigen kan pas weer met internet.</p>');
+  navFx();
   scrollTo(0,y);
   if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
+let NXf=null,NXraf=0;
+const barPath=(W,cx)=>{const A=54,D=40;return`M${-80} 0H${cx-A}C${cx-A+34} 0 ${cx-30} ${D} ${cx} ${D}S${cx+A-34} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
+function navFx(){
+  const inn=document.querySelector('nav .in');if(!inn)return;
+  const W=inn.clientWidth,n=TABS.length,i=Math.max(0,TABS.findIndex(t=>t[0]==S.tab)),tf=(i+.5)/n,
+    svgEl=inn.querySelector('.bar'),path=svgEl.firstElementChild,dot=inn.querySelector('.dot');
+  svgEl.setAttribute('viewBox',`0 0 ${W} 64`);svgEl.style.overflow='hidden';
+  const draw=f=>{const cx=f*W;path.setAttribute('d',barPath(W,cx));dot.style.left=cx+'px'};
+  cancelAnimationFrame(NXraf);
+  const from=NXf==null?tf:NXf;NXf=tf;
+  if(from==tf||matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(tf);
+  const t0=performance.now(),dur=320;
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);draw(from+(tf-from)*e);if(p<1)NXraf=requestAnimationFrame(step)};
+  NXraf=requestAnimationFrame(step);
+}
+addEventListener('resize',()=>{NXf=null;navFx()});
 const pk=()=>S.tab+(S.view?'|v':S.edit?'|e':'');
 function go(t){S.pos[pk()]=scrollY;S.tab=t;S.edit=null;S.view=null;S.sheet=null;render();scrollTo(0,S.pos[pk()]||0)}
 
