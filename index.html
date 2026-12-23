@@ -23,7 +23,7 @@ h3{margin:0;font-size:15px;font-weight:700;line-height:1.25}
 .row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.g{flex:1}.wrap{flex-wrap:wrap}
 button{font-family:inherit;cursor:pointer}
 input:not([type=checkbox]):not([type=file]):not([type=range]),select,textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line2);border-radius:14px;background:#fff;color:var(--ink);width:100%;min-height:44px}
-select{width:auto}textarea{resize:vertical}
+select{width:auto}.mxr{display:flex;align-items:center;gap:8px;margin-top:10px}.mxr select{flex:1;min-width:0}.mxr .step output{min-width:34px}textarea{resize:vertical}
 input[type=checkbox]{width:22px;height:22px;accent-color:#F2B632;flex:none;margin:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .b{font:700 15px var(--font);min-height:44px;padding:0 18px;border:1.5px solid var(--line2);border-radius:999px;background:#fff;color:var(--ink)}
@@ -320,12 +320,40 @@ function vWeek(){
 <button class=ck aria-pressed="${!!s.cooked}" aria-label="${s.cooked?'Niet gekookt:':'Gekookt:'} ${esc(r.name)}" onclick="flag('${d}','cooked')"><i>${svg(I.ok,14,2.4)}</i></button></div>
 <div class=dbody><h3>${esc(r.name)}</h3><div class=drow><div><div class=meta>${esc(metaOf(r))}</div>${s.cooked?'<div class=gek>Gekookt</div>':''}<div class=pers role=group aria-label="Aantal personen voor ${esc(r.name)}"><button aria-label="Minder personen" onclick="setP('${d}',-1)">−</button><span>${pers(s)} pers.</span><button aria-label="Meer personen" onclick="setP('${d}',1)">+</button></div></div>
 <button class=rb ${lock?'disabled':''} aria-label="Ander voorstel voor ${esc(r.name)}" onclick="swap('${d}')"><i>${svg(I.re)}</i></button></div></div></article>`};
-  return weekHead()+`<div class=cnt><span id=cl class=g>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
+  const em=effMax(),wk=Object.keys(mxGet('week')).length;
+  return weekHead()+`<button class=chip style="margin-top:12px;min-height:36px" onclick="openSheet('rules')">Regels: ${esc(mxSum(em)||'geen')}${wk?' (week aangepast)':''}</button><div class=cnt><span id=cl class=g>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
 <button aria-label="Minder gerechten" onclick="setN(-1)">−</button><output>${n}</output><button aria-label="Meer gerechten" onclick="setN(1)">+</button></div></div>
 ${filled?'':`<p class=empty>Nog geen menu voor deze week. Tik op “Genereer” om een voorstel te maken.</p>`}
 <div class=grid>${days.map(tile).join('')}${filled<7?`<button class=addcard onclick="openSheet('week')">${art({name:'x'},40).html}+ Gerecht toevoegen</button>`:''}</div>`
   +dock('Genereer','gen()',I.sh,'Genereer week');
 }
+const allCats=()=>[...new Set([...KNOWN,...extraCats()])].filter(c=>c!='baby');
+const mxGet=sc=>sc=='week'?((S.prefs.weekMax||{})[S.week]||{}):(S.prefs.max||{});
+const effMax=()=>({...(S.prefs.max||{}),...mxGet('week')});
+const mxSum=o=>Object.entries(o).map(([c,n])=>`${cap(c)} ${n?'max. '+n:'nooit'}`).join(' · ');
+function mxRows(sc){
+  const o=mxGet(sc),ks=Object.keys(o);
+  return ks.map((c,i)=>`<div class=mxr><select aria-label="Categorie" onchange="mxAct('${sc}','cat',${i},this.value)">${[...new Set([...allCats(),c])].filter(x=>x==c||!(x in o)).map(x=>`<option value="${esc(x)}"${x==c?' selected':''}>${esc(cap(x))}</option>`).join('')}</select>
+<div class=step role=group aria-label="Maximum per week"><button aria-label="Minder" onclick="mxAct('${sc}','n',${i},-1)">−</button><output>${o[c]||'nooit'}</output><button aria-label="Meer" onclick="mxAct('${sc}','n',${i},1)">+</button></div>
+<button class="b ib" aria-label="Regel verwijderen" onclick="mxAct('${sc}','del',${i})">${svg(I.x,18)}</button></div>`).join('')+`<button class="b g" style="margin-top:12px" onclick="mxAct('${sc}','add')">+ Regel toevoegen</button>`;
+}
+async function mxAct(sc,act,i,v){
+  readPrefs();
+  let o;if(sc=='week'){S.prefs.weekMax={...(S.prefs.weekMax||{})};o=S.prefs.weekMax[S.week]={...(S.prefs.weekMax[S.week]||{})}}else o=S.prefs.max={...(S.prefs.max||{})};
+  const ks=Object.keys(o),c=ks[i];
+  if(act=='add'){const f=allCats().find(x=>!(x in o));if(!f)return toast('Alle categorieën hebben al een regel.');o[f]=2}
+  else if(act=='del')delete o[c];
+  else if(act=='n')o[c]=Math.min(7,Math.max(0,o[c]+v));
+  else if(act=='cat'&&!(v in o)){const e=Object.entries(o);for(const k of ks)delete o[k];e.forEach(([k,n])=>o[k==c?v:k]=n)}
+  if(sc=='week'&&!Object.keys(o).length)delete S.prefs.weekMax[S.week];
+  render();await writePrefs();
+}
+function rulesSheet(){
+  const g=mxSum(S.prefs.max||{})||'geen';
+  return`<div class=scrim onclick="closeSheet()"></div><section class=sheet role=dialog aria-modal=true aria-label="Regels voor deze week">
+<div class=row><h2 class=g>Regels voor deze week</h2><button class="b ib" aria-label="Sluiten" onclick="closeSheet()">${svg(I.x,18)}</button></div>
+<p class=mut>Geldt alleen voor ${range(S.week)}. Een regel hier vervangt de algemene regel voor dezelfde categorie. Tik daarna op Genereer.</p>
+<p class=mut>Algemeen: ${g}. Wijzig die onder Regels.</p>${mxRows('week')}<button class="b p" style="margin-top:14px" onclick="closeSheet()">Klaar</button></section>`}
 const counts=p=>!S.prefs.onlyCooked||p.cooked||p.day>=thisMon();
 function bad(r,day,ch){
   const P=S.prefs,ing=r.ingredients.map(i=>(i.name||'').toLowerCase());
@@ -335,7 +363,7 @@ function bad(r,day,ch){
   const w0=S.week,w1=addD(w0,7);
   const used=[...S.plan.filter(p=>(p.day<w0||p.day>=w1)&&counts(p)).map(p=>[p.day,p.recipe_id]),...Object.entries(ch).filter(([d])=>d!=day)];
   if(used.some(([d,id])=>id==r.id&&Math.abs((new Date(d)-new Date(day))/864e5)<P.repeatDays))return 1;
-  for(const[c,n]of Object.entries(P.max))
+  for(const[c,n]of Object.entries(effMax()))
     if(r.categories.includes(c)&&Object.entries(ch).filter(([d,id])=>d!=day&&rec(id)?.categories.includes(c)).length>=n)return 1;
   return 0;
 }
@@ -430,7 +458,7 @@ function sheetList(){
   const L=S.recipes.filter(r=>isBaby(r)==baby&&!taken.includes(r.id)&&(!q||(r.name+' '+r.categories.join(' ')).toLowerCase().includes(q)));
   return L.map(r=>`<button class=pk onclick="pickRec('${r.id}')"><span class=bt>${pic(r,30)}</span><span><b>${esc(r.name)}</b><br><span class=meta>${esc(metaOf(r))}</span></span></button>`).join('')||`<p class=empty>${baby?'Geen baby-recepten gevonden. Geef een recept de categorie “Baby”.':'Geen recepten gevonden.'}</p>`;
 }
-function sheetHTML(){return`<div class=scrim onclick="closeSheet()"></div><section class=sheet role=dialog aria-modal=true aria-label="Gerecht kiezen">
+function sheetHTML(){if(S.sheet.kind=='rules')return rulesSheet();return`<div class=scrim onclick="closeSheet()"></div><section class=sheet role=dialog aria-modal=true aria-label="Gerecht kiezen">
 <div class=row><h2 class=g>Gerecht kiezen</h2><button class="b ib" aria-label="Sluiten" onclick="closeSheet()">${svg(I.x,18)}</button></div>
 <input class=srch style="margin-top:12px" type=search aria-label="Zoek recepten" placeholder="Zoek op naam of categorie" value="${esc(S.sq)}" oninput="S.sq=this.value;$('#pl').innerHTML=sheetList()"><div id=pl>${sheetList()}</div></section>`}
 function pickRec(id){
@@ -616,8 +644,8 @@ function vSet(){
 <section class=kaart style="margin-top:16px"><h3 style="font-size:17px;font-weight:800">Regels voor het menu</h3>
 <label class=lb for=pp>Standaard aantal personen aan tafel <span>(je past het per gerecht aan in het menu)</span></label><input id=pp type=number min=1 max=20 style="width:90px" value="${P.persons||4}">
 <label class=lb for=cn>Standaard aantal gerechten per week</label><input id=cn type=number min=1 max=7 style="width:90px" value="${P.count}">
-<label class=lb for=rd>Gerecht niet herhalen binnen (dagen)</label><input id=rd type=number style="width:90px" value="${P.repeatDays}">
-<label class=lb for=mx>Maximum per categorie <span>(één per lijn, bv. pasta=2)</span></label><textarea id=mx rows=3>${Object.entries(P.max).map(([k,v])=>k+'='+v).join('\n')}</textarea>
+<label class=lb for=rd>Gerecht niet herhalen binnen <span>(weken, 0 = geen beperking)</span></label><input id=rd type=number min=0 max=52 style="width:90px" value="${Math.round((P.repeatDays||0)/7)}">
+<div class=lb>Maximum per categorie <span>(per week; wijzigingen worden meteen bewaard)</span></div>${mxRows('all')}
 <label class=lb for=av>Ingrediënten vermijden <span>(gescheiden door komma's)</span></label><input id=av value="${esc(P.avoid.join(', '))}">
 <label class=lb for=pf>Ingrediënten die vaker mogen voorkomen <span>(komma's)</span></label><input id=pf value="${esc(P.prefer.join(', '))}">
 <div class=rr style="margin-top:8px"><div id=l_onlyCooked>Alleen gekookte gerechten tellen<small>Voor voorbije weken telt een gerecht pas mee voor de herhaalregel als je het als gekookt markeerde.</small></div>${sw('onlyCooked',P.onlyCooked)}</div>
@@ -635,9 +663,8 @@ function vSet(){
 }
 function readPrefs(){
   if(!$('#cn'))return;
-  const l=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),max={};
-  $('#mx').value.split('\n').forEach(x=>{const[a,b]=x.split('=');if(a&&+b)max[a.trim().toLowerCase()]=+b});
-  S.prefs={...S.prefs,persons:Math.min(20,Math.max(1,+$('#pp').value||4)),count:Math.min(7,Math.max(1,+$('#cn').value||5)),repeatDays:+$('#rd').value||0,max,avoid:l($('#av').value),prefer:l($('#pf').value)};
+  const l=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  S.prefs={...S.prefs,persons:Math.min(20,Math.max(1,+$('#pp').value||4)),count:Math.min(7,Math.max(1,+$('#cn').value||5)),repeatDays:Math.min(52,Math.max(0,Math.round(+$('#rd').value||0)))*7,avoid:l($('#av').value),prefer:l($('#pf').value)};
 }
 async function writePrefs(){const{error}=await sb.from('prefs').upsert({household_id:S.hh,data:S.prefs});if(error)fail(error);return!error}
 async function savePrefs(){readPrefs();if(await writePrefs())toast('Regels bewaard.')}
