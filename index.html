@@ -97,7 +97,7 @@ nav[aria-label=Hoofdmenu]{position:fixed;left:0;right:0;bottom:0;z-index:20;padd
 nav[aria-label=Hoofdmenu] .in{position:relative;height:64px;max-width:720px;margin:0 auto;display:flex;filter:drop-shadow(0 -2px 8px rgba(43,36,17,.08))}
 nav[aria-label=Hoofdmenu] .bar{position:absolute;left:0;top:0;width:100%;height:64px;pointer-events:none}
 nav[aria-label=Hoofdmenu] .bar path{fill:#fff}
-nav[aria-label=Hoofdmenu] .dot{position:absolute;top:-28px;width:48px;height:48px;margin-left:-30px;box-sizing:content-box;border:6px solid #fff;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+nav[aria-label=Hoofdmenu] .dot{position:absolute;top:-25px;width:48px;height:48px;margin-left:-27px;box-sizing:content-box;border:3px solid #fff;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 nav[aria-label=Hoofdmenu] button{position:relative;flex:1;min-width:0;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 0 10px;font:700 11px var(--font)}
 nav[aria-label=Hoofdmenu] .ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
 nav[aria-label=Hoofdmenu] button.on{color:var(--ink)}
@@ -315,7 +315,7 @@ function render(){
   if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
 let NXf=null,NXraf=0;
-const barPath=(W,cx)=>{const A=42,D=31;return`M${-80} 0H${cx-A}C${cx-A+28} 0 ${cx-22} ${D} ${cx} ${D}S${cx+A-28} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
+const barPath=(W,cx)=>{const A=40,D=30;return`M${-80} 0H${cx-A}C${cx-A+28} 0 ${cx-22} ${D} ${cx} ${D}S${cx+A-28} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
 function navFx(){
   const inn=document.querySelector('nav .in');if(!inn)return;
   const W=inn.clientWidth,n=TABS.length,i=Math.max(0,TABS.findIndex(t=>t[0]==S.tab)),tf=(i+.5)/n,
@@ -385,9 +385,9 @@ function vWeek(){
   const em=effMax(),wk=Object.keys(mxGet('week')).length;
   return weekHead()+`<button class=chip style="margin-top:12px;min-height:36px" onclick="openSheet('rules')">Regels: ${esc(mxSum(em)||'geen')}${wk?' (week aangepast)':''}</button><div class=cnt><span id=cl class=g>Aantal gerechten</span><div class=step role=group aria-labelledby=cl>
 <button aria-label="Minder gerechten" onclick="setN(-1)">−</button><output>${n}</output><button aria-label="Meer gerechten" onclick="setN(1)">+</button></div></div>
-${filled?'':`<p class=empty>Nog geen menu voor deze week. Tik op “Genereer” om een voorstel te maken.</p>`}
+${filled?'':`<p class=empty>Nog geen menu voor deze week. Tik op “Suggesties” om een voorstel te maken.</p>`}
 <div class=grid>${days.map(tile).join('')}${filled<7?`<button class=addcard onclick="openSheet('week')">${art({name:'x'},40).html}+ Gerecht toevoegen</button>`:''}</div>`
-  +dock('Genereer','gen',I.sh,'Genereer week');
+  +dock('Suggesties','gen',I.sh,'Suggesties voor de week');
 }
 const allCats=()=>[...new Set([...KNOWN,...extraCats()])].filter(c=>c!='baby');
 const mxGet=sc=>sc=='week'?((S.prefs.weekMax||{})[S.week]||{}):(S.prefs.max||{});
@@ -414,7 +414,7 @@ function rulesSheet(){
   const g=mxSum(S.prefs.max||{})||'geen';
   return`<div class=scrim onclick="closeSheet()"></div><section class=sheet role=dialog aria-modal=true aria-label="Regels voor deze week">
 <div class=row><h2 class=g>Regels voor deze week</h2><button class="b ib" aria-label="Sluiten" onclick="closeSheet()">${svg(I.x,18)}</button></div>
-<p class=mut>Geldt alleen voor ${range(S.week)}. Een regel hier vervangt de algemene regel voor dezelfde categorie. Tik daarna op Genereer.</p>
+<p class=mut>Geldt alleen voor ${range(S.week)}. Een regel hier vervangt de algemene regel voor dezelfde categorie. Tik daarna op Suggesties.</p>
 <p class=mut>Algemeen: ${g}. Wijzig die onder Regels.</p>${mxRows('week')}<button class="b p" style="margin-top:14px" onclick="closeSheet()">Klaar</button></section>`}
 const counts=p=>!S.prefs.onlyCooked||p.cooked||p.day>=thisMon();
 function bad(r,day,ch){
