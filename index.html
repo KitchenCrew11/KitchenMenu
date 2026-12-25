@@ -315,7 +315,7 @@ function render(){
   if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
 let NXf=null,NXraf=0;
-const barPath=(W,cx)=>{const A=40,D=30;return`M${-80} 0H${cx-A}C${cx-A+28} 0 ${cx-22} ${D} ${cx} ${D}S${cx+A-28} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
+const barPath=(W,cx)=>{const A=34,D=22;return`M${-80} 0H${cx-A}C${cx-A+16} 0 ${cx-16} ${D} ${cx} ${D}S${cx+A-16} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
 function navFx(){
   const inn=document.querySelector('nav .in');if(!inn)return;
   const W=inn.clientWidth,n=TABS.length,i=Math.max(0,TABS.findIndex(t=>t[0]==S.tab)),tf=(i+.5)/n,
