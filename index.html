@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light;--bg:#FFFBEA;--card:#fff;--ink:#2B2411;--mut:#6B6240;--line:#EFE6C4;--line2:#E4D79F;
  --acc:#FFD56B;--on:#2B2411;--soft:#FFF0BF;--track:#FFF6D6;--seg:#F6E3A6;
- --pin:#F2601C;--ok:#1D7F45;--okt:#1D6B3C;--red:#B8321C;--baby:#DCE6F3;--babyt:#2F4468;--dock:#A85A42;
+ --pin:#F2601C;--ok:#1D7F45;--okt:#1D6B3C;--red:#B8321C;--baby:#DCE6F3;--babyt:#2F4468;--dock:#4E7D4A;
  --font:'DM Sans',system-ui,sans-serif;--navh:90px}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 var(--font);background:var(--bg);color:var(--ink)}
@@ -78,14 +78,26 @@ img.ph{object-fit:cover;width:100%;height:100%;display:block}
 .xb{width:44px;height:44px;border:0;background:none;color:var(--mut);padding:0}
 .addrow{margin-top:12px;width:100%;min-height:52px;border-radius:20px;border:2px dashed var(--line2);background:none;color:var(--ink);font:700 15px var(--font)}
 /* dock en tabbalk */
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px);z-index:15;height:60px;display:flex;align-items:center;gap:4px;padding:6px;background:var(--dock);border-radius:999px;box-shadow:0 6px 16px rgba(168,90,66,.3)}
-.dock button{height:48px;padding:0 20px;border:0;border-radius:999px;background:none;color:#FFFBEA;font:700 15px var(--font);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.dock button.go{background:var(--acc);color:var(--on);font-weight:800}
+.dock{position:fixed;right:14px;bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px);z-index:15;display:flex;background:var(--dock);border-radius:999px;box-shadow:0 6px 16px rgba(78,125,74,.35)}
+.dock button{height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;background:none;color:#FFFBEA;font:800 15px var(--font);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.dock button.shk{animation:shk .35s}
+@keyframes shk{0%,100%{transform:none}20%{transform:rotate(-7deg) translateX(-3px)}40%{transform:rotate(6deg) translateX(3px)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+#mix{position:fixed;inset:0;z-index:60;background:rgba(255,244,229,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;animation:mfi .15s both;transition:opacity .3s}
+#mix.out{opacity:0}
+#mix p{margin:0;font-weight:800;font-size:17px;color:var(--ink)}
+@keyframes mfi{from{opacity:0}to{opacity:1}}
+#mix .ig{transform-box:fill-box;transform-origin:center;animation:ing .6s cubic-bezier(.45,0,.75,.55) both;animation-delay:var(--d)}
+@keyframes ing{0%{transform:translate(var(--x),-240px) rotate(0)}72%{transform:translate(calc(var(--x)*.1),0) rotate(var(--r));opacity:1}100%{transform:translate(0,14px) rotate(calc(var(--r)*1.7)) scale(.15);opacity:0}}
+#mix .jar{transform-box:fill-box;transform-origin:50% 100%;animation:jsh .09s .85s 14 alternate}
+@keyframes jsh{from{transform:translateX(-4px) rotate(-2deg)}to{transform:translateX(4px) rotate(2deg)}}
+#mix .liq{animation:lq .8s .55s ease-out both}
+@keyframes lq{from{transform:translateY(80px)}to{transform:translateY(0)}}
+#toast .tu{background:none;border:0;color:#FFD56B;font:800 14px var(--font);margin-left:12px;padding:6px 2px;text-decoration:underline}
 nav[aria-label=Hoofdmenu]{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#fff,#fff) bottom/100% env(safe-area-inset-bottom) no-repeat}
 nav[aria-label=Hoofdmenu] .in{position:relative;height:64px;max-width:720px;margin:0 auto;display:flex;filter:drop-shadow(0 -2px 8px rgba(43,36,17,.08))}
 nav[aria-label=Hoofdmenu] .bar{position:absolute;left:0;top:0;width:100%;height:64px;pointer-events:none}
 nav[aria-label=Hoofdmenu] .bar path{fill:#fff}
-nav[aria-label=Hoofdmenu] .dot{position:absolute;top:-22px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+nav[aria-label=Hoofdmenu] .dot{position:absolute;top:-28px;width:48px;height:48px;margin-left:-30px;box-sizing:content-box;border:6px solid #fff;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 nav[aria-label=Hoofdmenu] button{position:relative;flex:1;min-width:0;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 0 10px;font:700 11px var(--font)}
 nav[aria-label=Hoofdmenu] .ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
 nav[aria-label=Hoofdmenu] button.on{color:var(--ink)}
@@ -98,7 +110,7 @@ nav[aria-label=Hoofdmenu] button.on .lbl{font-weight:800}
 .chip.on{background:var(--acc);color:var(--on);font-weight:800}
 .fg{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
 .rlay{margin-top:14px}
-.fbody{display:none}.fbody.open{display:block}
+.rg{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ok)}.restp{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(43,36,17,.1)}.b.s.on{background:var(--acc);color:var(--on);font-weight:800}.fbody{display:none}.fbody.open{display:block}
 @media(min-width:760px){.rlay{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:start}.fbody{display:block}.ftog{display:none}.side{position:sticky;top:16px}.fg:first-child{margin-top:0}}
 .srch{margin:0}
 .rrow{display:flex;background:#fff;border-radius:20px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 3px rgba(43,36,17,.1)}
@@ -186,6 +198,7 @@ let S={pos:{},tab:'menu',mode:'week',hh:null,user:null,recipes:[],plan:[],baby:[
 const rec=id=>S.recipes.find(r=>r.id==id);
 const photo=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)};
+const toastU=(t,fn)=>{const e=$('#toast');e.innerHTML=esc(t)+` <button class=tu onclick="$('#toast').style.display='none';${fn}">Ongedaan maken</button>`;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',7000)};
 const fail=e=>{const m=e.message||String(e);alert(/pinned|cooked|baby_plan|preparation|schema cache/i.test(m)?'De database mist nog de update. Plak update.sql in Supabase > SQL Editor > Run en probeer opnieuw.\n\n('+m+')':m)};
 
 /* ---------- thema ---------- */
@@ -198,13 +211,14 @@ function applyTheme(h){const a=accent(h),r=document.documentElement.style;
   r.setProperty('--acc',a.bg);r.setProperty('--on',a.fg);r.setProperty('--bg',`hsl(${h} 100% 96%)`);r.setProperty('--soft',`hsl(${h} 100% 87%)`);
   r.setProperty('--track',`hsl(${h} 100% 92%)`);r.setProperty('--seg',`hsl(${h} 85% 79%)`);r.setProperty('--line',`hsl(${h} 60% 88%)`);r.setProperty('--line2',`hsl(${h} 55% 76%)`);
   $('meta[name=theme-color]').content=hex(hsl(h,1,.96))}
-async function setHue(h,commit){S.hue=h;applyTheme(h);if(commit){ls.set('hue',h);if(S.tab=='set')render();if(S.user)sb.auth.updateUser({data:{hue:h}})}}
+function hueBack(){const p=ls.get('huePrev',null);if(p==null)return;ls.set('huePrev',null);setHue(p,true)}
+async function setHue(h,commit){if(ls.get('huePrev',null)==null){const b=ls.get('hue',34);if(Math.abs(b-h)>=1)ls.set('huePrev',b)}S.hue=h;applyTheme(h);if(commit){ls.set('hue',h);if(S.tab=='set')render();if(S.user)sb.auth.updateUser({data:{hue:h}})}}
 applyTheme(S.hue);
 
 /* ---------- tekeningen ---------- */
 const svg=(p,s=16,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={pin:'<path d="M9 3h6l-1 6 3 3.5H7L10 9zM12 12.5V21"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',re:'<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',
- sh:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ sh:'<path d="M3 7h3c4 0 6 10 10 10h5M3 17h3c1.5 0 2.7-.8 3.8-2M14 9c.7-.8 1.3-1 2-1h5M18 4l3 3-3 3M18 14l3 3-3 3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const PAL=[['#FBD98B','#F2601C','#F7A81B',1],['#C5DFCB','#1D7F45','#0F5A2E',0],['#F9C7A8','#F7A81B','#F2601C',1],['#CBD8EA','#8CA7C8','#F7A81B',1],['#FBE3A5','#1D7F45','#0F5A2E',0]];
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function art(r,s=60){const[bg,p,c,f]=PAL[hash(r.name)%PAL.length];
@@ -296,12 +310,12 @@ function render(){
   app.className=(S.tab=='menu'?'dk':'')+(S.tab=='rec'&&!S.edit&&!S.view?' wide':'');
   app.innerHTML=V[S.tab]()+`<nav aria-label="Hoofdmenu"><div class=in><svg class=bar aria-hidden="true"><path d=""/></svg><span class=dot aria-hidden="true">${svg(TABS[Math.max(0,TABS.findIndex(t=>t[0]==S.tab))][3],26)}</span>${TABS.map(([k,l,c,i])=>`<button aria-label="${l}" ${S.tab==k?'aria-current="page"':''} class="${S.tab==k?'on':''}" onclick="go('${k}')"><span class=ic>${svg(i,22)}</span><span class=lbl>${l}</span></button>`).join('')}</div></nav>`+(S.sheet?sheetHTML():'');
   if(S.offline)app.insertAdjacentHTML('afterbegin','<p class=offl role=status>Offline: je ziet de laatst opgeslagen gegevens. Wijzigen kan pas weer met internet.</p>');
-  navFx();
+  navFx();autoQ();
   scrollTo(0,y);
   if(aid){const e=document.getElementById(aid);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
 }
 let NXf=null,NXraf=0;
-const barPath=(W,cx)=>{const A=54,D=40;return`M${-80} 0H${cx-A}C${cx-A+34} 0 ${cx-30} ${D} ${cx} ${D}S${cx+A-34} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
+const barPath=(W,cx)=>{const A=42,D=31;return`M${-80} 0H${cx-A}C${cx-A+28} 0 ${cx-22} ${D} ${cx} ${D}S${cx+A-28} 0 ${cx+A} 0H${W+80}V70H${-80}Z`};
 function navFx(){
   const inn=document.querySelector('nav .in');if(!inn)return;
   const W=inn.clientWidth,n=TABS.length,i=Math.max(0,TABS.findIndex(t=>t[0]==S.tab)),tf=(i+.5)/n,
@@ -326,13 +340,38 @@ const nOf=()=>S.n??(Math.max(0,...saved().map(p=>slotOf(p.day)+1))||S.prefs.coun
 const slotAt=d=>{if(S.draft[d]!==undefined)return S.draft[d];const p=S.plan.find(p=>p.day==d);return p?{id:p.id,recipe_id:p.recipe_id,pinned:!!p.pinned,cooked:!!p.cooked,persons:p.persons||null}:null};
 const weekSlots=()=>{const m={},n=nOf();for(let i=0;i<n;i++){const d=addD(S.week,i),s=slotAt(d);if(s&&rec(s.recipe_id))m[d]=s}return m};
 const idsOf=m=>Object.fromEntries(Object.entries(m).map(([d,s])=>[d,s.recipe_id]));
-function setWeek(w){S.week=w;S.draft={};S.bdraft=null;S.undo=null;S.n=null;render()}
+async function setWeek(w){clearTimeout(aq);if(Object.keys(S.draft).length)await saveWeek(1);if(S.bdraft)await saveBaby(1);S.week=w;S.draft={};S.bdraft=null;S.undo=null;S.undoW=null;S.undoB=null;S.n=null;render()}
 function weekHead(){return`<div class=wkbar><button class="b ib" aria-label="Vorige week" onclick="setWeek(addD(S.week,-7))">‹</button>
 <div class=g><h1>${wrel(S.week)}</h1><p class=mut>week ${isoWeek(new Date(S.week+'T12:00'))}, ${range(S.week)}</p></div>
 <button class="b ib" aria-label="Volgende week" onclick="setWeek(addD(S.week,7))">›</button></div>
 <div class=seg role=group aria-label="Soort menu"><button class="${S.mode=='week'?'on':''}" aria-pressed="${S.mode=='week'}" onclick="S.mode='week';render()">Weekmenu</button>
 <button class="${S.mode=='baby'?'on':''}" aria-pressed="${S.mode=='baby'}" onclick="S.mode='baby';render()">Baby-menu</button></div>`}
-const dock=(a,aon,aicon,al)=>`<div class=dock role=toolbar aria-label="Menu-acties"><button aria-label="${al}" onclick="${aon}">${svg(aicon,20)}${a}</button><button class=go aria-label="Bewaar menu" onclick="${S.mode=='baby'?'saveBaby()':'saveWeek()'}">${svg(I.ok,20,2.4)}Bewaar</button></div>`;
+const MIXSVG=`<svg viewBox="0 0 240 280" width="230" height="270" aria-hidden="true"><defs><clipPath id="jc"><path d="M72 96H168L156 196H84Z"/></clipPath></defs>
+<g class="ig" style="--x:-70px;--r:200deg;--d:0s"><circle cx="120" cy="150" r="14" fill="#E4594E"/><path d="M120 136c-3-5-8-6-11-4 4 1 7 3 11 4zM120 136c3-5 8-6 11-4-4 1-7 3-11 4z" fill="#4E7D4A"/></g>
+<g class="ig" style="--x:60px;--r:-160deg;--d:.1s"><rect x="112" y="136" width="16" height="34" rx="8" fill="#F2A24B" transform="rotate(25 120 153)"/><path d="M124 134l6-8M127 136l9-4" stroke="#4E7D4A" stroke-width="4" stroke-linecap="round"/></g>
+<g class="ig" style="--x:-30px;--r:240deg;--d:.2s"><path d="M100 160c0-18 14-26 34-28 2 20-10 32-34 28z" fill="#6BA55F"/></g>
+<g class="ig" style="--x:80px;--r:180deg;--d:.3s"><ellipse cx="120" cy="152" rx="13" ry="15" fill="#E7C9E0"/><path d="M120 137v-6" stroke="#8A5A82" stroke-width="3" stroke-linecap="round"/></g>
+<g class="ig" style="--x:-80px;--r:-220deg;--d:.4s"><ellipse cx="120" cy="152" rx="12" ry="15" fill="#FFF4E5" stroke="#E0CBA8" stroke-width="2"/></g>
+<g class="ig" style="--x:20px;--r:300deg;--d:.5s"><ellipse cx="120" cy="152" rx="16" ry="12" fill="#F9D77E"/><path d="M106 152h28" stroke="#E3A93E" stroke-width="2"/></g>
+<g class="jar"><g clip-path="url(#jc)"><rect class="liq" x="60" y="116" width="120" height="90" fill="#F2A24B"/><circle class="liq" cx="104" cy="150" r="5" fill="#E4594E" opacity=".8"/><circle class="liq" cx="134" cy="165" r="6" fill="#6BA55F" opacity=".8"/><circle class="liq" cx="120" cy="140" r="4" fill="#FFF4E5" opacity=".9"/></g>
+<path d="M72 96H168L156 196H84Z" fill="rgba(255,255,255,.45)" stroke="#3A2316" stroke-width="4" stroke-linejoin="round"/><path d="M82 108L90 184" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<rect x="66" y="86" width="108" height="12" rx="6" fill="#4E7D4A"/><rect x="108" y="76" width="24" height="12" rx="5" fill="#4E7D4A"/>
+<rect x="76" y="196" width="88" height="56" rx="14" fill="#A85A42"/><circle cx="120" cy="224" r="9" fill="#FFAA3D"/></g></svg><p>Menu wordt geschud…</p>`;
+function mixFx(fn){
+  const b=document.querySelector('.dock button');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.getElementById('mix'))return fn();
+  const o=document.createElement('div');o.id='mix';o.innerHTML=MIXSVG;document.body.appendChild(o);
+  let done=0;const go=()=>{if(!done){done=1;fn()}};
+  setTimeout(go,1150);setTimeout(()=>o.classList.add('out'),1600);setTimeout(()=>{go();o.remove()},1950);
+  o.onclick=()=>{go();o.remove()};
+}
+let aq;
+function autoQ(){
+  clearTimeout(aq);if(S.saving||S.offline)return;
+  if(Object.keys(S.draft).length)aq=setTimeout(()=>saveWeek(1),800);
+  else if(S.bdraft)aq=setTimeout(()=>saveBaby(1),800);
+}
+const dock=(a,aon,aicon,al)=>`<div class=dock role=toolbar aria-label="Menu-acties"><button aria-label="${al}" onclick="mixFx(${aon})">${svg(aicon,20,2)}${a}</button></div>`;
 function vMenu(){return S.mode=='baby'?vBaby():vWeek()}
 function vWeek(){
   const n=nOf(),days=[...Array(n)].map((_,i)=>addD(S.week,i)),sl=weekSlots(),filled=Object.keys(sl).length;
@@ -348,7 +387,7 @@ function vWeek(){
 <button aria-label="Minder gerechten" onclick="setN(-1)">−</button><output>${n}</output><button aria-label="Meer gerechten" onclick="setN(1)">+</button></div></div>
 ${filled?'':`<p class=empty>Nog geen menu voor deze week. Tik op “Genereer” om een voorstel te maken.</p>`}
 <div class=grid>${days.map(tile).join('')}${filled<7?`<button class=addcard onclick="openSheet('week')">${art({name:'x'},40).html}+ Gerecht toevoegen</button>`:''}</div>`
-  +dock('Genereer','gen()',I.sh,'Genereer week');
+  +dock('Genereer','gen',I.sh,'Genereer week');
 }
 const allCats=()=>[...new Set([...KNOWN,...extraCats()])].filter(c=>c!='baby');
 const mxGet=sc=>sc=='week'?((S.prefs.weekMax||{})[S.week]||{}):(S.prefs.max||{});
@@ -422,12 +461,27 @@ function gen(){
   }
   toast('Lukt niet met de huidige regels. Voeg recepten toe of versoepel de regels.');
 }
-async function saveWeek(){
-  const m=weekSlots(),rows=Object.entries(m).map(([day,s])=>({household_id:S.hh,day,recipe_id:s.recipe_id,pinned:!!s.pinned,cooked:!!s.cooked,persons:s.persons||null}));
-  if(rows.length){const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});if(error)return fail(error)}
-  const gone=saved().filter(p=>!m[p.day]).map(p=>p.id);
-  if(gone.length){const{error}=await sb.from('plan').delete().in('id',gone);if(error)return fail(error)}
-  S.draft={};await load();render();toast('Menu bewaard.');
+async function saveWeek(mode){
+  if(S.saving)return;S.saving=true;clearTimeout(aq);
+  try{
+    const m=weekSlots(),rows=Object.entries(m).map(([day,s])=>({household_id:S.hh,day,recipe_id:s.recipe_id,pinned:!!s.pinned,cooked:!!s.cooked,persons:s.persons||null}));
+    const norm=a=>JSON.stringify(a.map(p=>[p.day,p.recipe_id,!!p.pinned,!!p.cooked,p.persons||null]).sort());
+    const prev=saved().map(p=>({day:p.day,recipe_id:p.recipe_id,pinned:!!p.pinned,cooked:!!p.cooked,persons:p.persons||null}));
+    const changed=norm(prev)!=norm(rows);
+    if(rows.length){const{error}=await sb.from('plan').upsert(rows,{onConflict:'household_id,day'});if(error)return fail(error)}
+    const gone=saved().filter(p=>!m[p.day]).map(p=>p.id);
+    if(gone.length){const{error}=await sb.from('plan').delete().in('id',gone);if(error)return fail(error)}
+    const wk=S.week;S.draft={};await load();
+    if(mode==='undo'){S.undoW=null;S.n=null;render();toast('Teruggezet.')}
+    else if(changed&&prev.length){S.undoW={week:wk,rows:prev};render();toastU('Menu bewaard.','undoMenu()')}
+    else{S.undoW=null;render();toast('Menu bewaard.')}
+  }finally{S.saving=false}
+}
+async function undoMenu(){
+  const u=S.undoW;if(!u||u.week!=S.week)return toast('Kan niet meer ongedaan maken.');
+  S.n=7;S.draft={};
+  for(let i=0;i<7;i++){const d=addD(S.week,i),r=u.rows.find(x=>x.day==d);S.draft[d]=r?{recipe_id:r.recipe_id,pinned:r.pinned,cooked:r.cooked,persons:r.persons}:null}
+  await saveWeek('undo');
 }
 /* aantal personen per gerecht: op een bewaard gerecht meteen bewaard, anders in het concept */
 async function setP(d,k){
@@ -453,8 +507,8 @@ ${rows.map((b,i)=>{const r=rec(b.recipe_id);return`<div class=brow><div class=bt
 <button class=pinb aria-pressed="${b.pinned}" aria-label="${b.pinned?'Pin weghalen van':'Vastpinnen:'} ${esc(r.name)}" onclick="babyPin(${i})"><i>${svg(I.pin,15)}</i></button>
 <button class=xb aria-label="Verwijder ${esc(r.name)}" onclick="babyDel(${i})">${svg(I.x,18)}</button></div>`}).join('')}
 <button class=addrow onclick="openSheet('baby')">+ Baby-gerecht kiezen</button>
-${S.undo?`<p class=mut style="margin-top:12px">Suggesties staan klaar, bewaar om ze te houden. <button class="b s" onclick="S.bdraft=S.undo;S.undo=null;render()">Ongedaan maken</button></p>`:''}`
-  +dock('Suggesties','babySuggest()',I.sh,'Suggesties voor het baby-menu');
+`
+  +dock('Suggesties','babySuggest',I.sh,'Suggesties voor het baby-menu');
 }
 function babyPin(i){const r=[...babyRows()];r[i]={...r[i],pinned:!r[i].pinned};S.bdraft=r;render()}
 function babyDel(i){const r=[...babyRows()];r.splice(i,1);S.bdraft=r;render()}
@@ -467,12 +521,19 @@ function babySuggest(){
   if(!pool.length)return toast('Geen baby-gerechten om voor te stellen. Voeg eerst baby-recepten toe.');
   S.undo=rows;S.bdraft=[...keep,...pool.map(r=>({recipe_id:r.id,pinned:false}))];render();
 }
-async function saveBaby(){
-  const rows=babyRows();
+async function saveBaby(mode){
+  if(S.saving)return;S.saving=true;clearTimeout(aq);
+  try{
+  const rows=babyRows(),prevB=S.baby.filter(b=>b.week==S.week).sort((x,y)=>(x.pos||0)-(y.pos||0)).map(b=>({recipe_id:b.recipe_id,pinned:!!b.pinned}));
   let{error}=await sb.from('baby_plan').delete().eq('household_id',S.hh).eq('week',S.week);if(error)return fail(error);
   if(rows.length){({error}=await sb.from('baby_plan').insert(rows.map((r,i)=>({household_id:S.hh,week:S.week,recipe_id:r.recipe_id,pinned:r.pinned,pos:i}))));if(error)return fail(error)}
-  S.bdraft=null;S.undo=null;await load();render();toast('Baby-menu bewaard.');
+  S.bdraft=null;S.undo=null;await load();
+  if(mode==='undo'){S.undoB=null;render();toast('Teruggezet.')}
+  else if(prevB.length&&JSON.stringify(prevB.map(r=>r.recipe_id))!=JSON.stringify(rows.map(r=>r.recipe_id))){S.undoB={week:S.week,rows:prevB};render();toastU('Baby-menu bewaard.','undoBaby()')}
+  else{S.undoB=null;render();toast('Baby-menu bewaard.')}
+  }finally{S.saving=false}
 }
+async function undoBaby(){const u=S.undoB;if(!u||u.week!=S.week)return toast('Kan niet meer ongedaan maken.');S.bdraft=u.rows.map(r=>({...r}));await saveBaby('undo')}
 /* ---------- keuzeblad (zelf een gerecht kiezen) ---------- */
 function openSheet(kind){S.sheet={kind};S.sq='';render()}
 function closeSheet(){S.sheet=null;render()}
@@ -504,7 +565,7 @@ async function addTo(id,off){
   if(dup)return toast(`Staat al in het menu van ${lbl}.`);
   if(idx<0)return toast(`Het menu van ${lbl} zit vol.`);
   const day=addD(wk,idx);
-  if(wk==S.week&&Object.keys(S.draft).length){S.draft[day]={recipe_id:id,pinned:true,cooked:false};S.n=Math.max(nOf(),idx+1);render();return toast(`${r.name} toegevoegd en vastgepind, bewaar het menu.`)}
+  if(wk==S.week&&Object.keys(S.draft).length){S.draft[day]={recipe_id:id,pinned:true,cooked:false};S.n=Math.max(nOf(),idx+1);render();return toast(`${r.name} toegevoegd en vastgepind.`)}
   const{error}=await sb.from('plan').insert({household_id:S.hh,day,recipe_id:id,pinned:true,cooked:false});if(error)return fail(error);
   if(wk==S.week&&S.n!=null&&idx+1>S.n)S.n=idx+1;
   await load();render();toast(`${r.name} toegevoegd aan ${lbl} (vastgepind).`);
@@ -535,10 +596,33 @@ function matches(r){
   const groups=[...CATG.map(g=>g[1]),extraCats()];
   return groups.every(g=>{const sel=g.filter(c=>S.f.includes(c));return!sel.length||sel.some(c=>r.categories.includes(c))});
 }
+const restToks=n=>normName(n).split(' ').filter(Boolean);
+const restMatch=(t,ing)=>restToks(ing).some(w=>w==t||(t.length>=2&&w.endsWith(t))||(t.length>=4&&w.startsWith(t)));
+const restHits=r=>(S.rest||[]).map(normName).filter(t=>r.ingredients.some(i=>restMatch(t,i.name)));
+function restAdd(v){
+  S.rest=S.rest||[];
+  String(v||'').split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!S.rest.includes(x))S.rest.push(x)});
+  S.ro=true;S.rv='';render();
+}
+function restDel(i){S.rest.splice(i,1);render()}
+function restPanel(){
+  const names=[...new Set(S.recipes.flatMap(r=>r.ingredients.map(i=>normName(i.name))).filter(n=>n&&n.length>2))].sort();
+  const R=S.rest||[];
+  return `<div class=restp><label class=lb for=rst>Wat heb je nog over?</label>
+<div class=row style="gap:8px;flex-wrap:nowrap"><input id=rst class=srch list=ingl type=text autocomplete=off autocapitalize=none placeholder="bv. spinazie, ui" style="flex:1;min-width:0" value="${esc(S.rv||'')}" oninput="S.rv=this.value" onkeydown="if(event.key==='Enter'){restAdd(this.value)}"><button class="b p" onclick="restAdd($('#rst').value)">Voeg toe</button></div>
+<datalist id=ingl>${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+${R.length?`<div class=chips style="margin-top:10px">${R.map((x,i)=>`<button class="chip on" aria-label="${esc(x)} verwijderen" onclick="restDel(${i})">${esc(cap(x))} ×</button>`).join('')}</div><p style="margin-top:10px"><button class="b s" onclick="S.rest=[];render()">Restjes wissen</button></p>`:'<p class=mut style="margin-top:8px">Voeg de ingrediënten toe die je wilt opgebruiken. Je ziet dan eerst de recepten die er het meeste van gebruiken.</p>'}</div>`;
+}
 function recList(){
-  const L=S.recipes.filter(matches);
-  if(!L.length)return `<p class=empty>${S.recipes.length?'Geen recepten gevonden.':'Nog geen recepten. Voeg je eerste recept toe of importeer ze via Regels.'}</p>`;
-  return L.map(r=>`<article class=rrow><div class=rimg onclick="viewRec('${r.id}')">${pic(r,44)}</div><div class=rinfo><h3 tabindex=0 role=button onclick="viewRec('${r.id}')" onkeydown="if(event.key==='Enter')this.click()">${esc(r.name)}</h3><p class=tags>${tags(r)}</p>
+  let L=S.recipes.filter(matches),info='',HM=null;
+  const R=S.rest||[];
+  if(R.length){
+    L=L.map(r=>({r,h:restHits(r)})).filter(x=>x.h.length).sort((a,b)=>b.h.length-a.h.length||(a.r.ingredients.length-a.h.length)-(b.r.ingredients.length-b.h.length));
+    HM=new Map(L.map(x=>[x.r.id,x.h]));L=L.map(x=>x.r);
+    info=`<p class=mut style="margin:0 0 10px">${L.length?`${L.length} ${L.length==1?'recept gebruikt':'recepten gebruiken'} jouw restjes.`:'Geen recepten met deze ingrediënten.'}</p>`;
+  }
+  if(!L.length)return info+`<p class=empty>${S.recipes.length?(R.length?'Geen recepten gevonden met deze restjes.':'Geen recepten gevonden.'):'Nog geen recepten. Voeg je eerste recept toe of importeer ze via Regels.'}</p>`;
+  return info+L.map(r=>`<article class=rrow><div class=rimg onclick="viewRec('${r.id}')">${pic(r,44)}</div><div class=rinfo><h3 tabindex=0 role=button onclick="viewRec('${r.id}')" onkeydown="if(event.key==='Enter')this.click()">${esc(r.name)}</h3><p class=tags>${tags(r)}</p>${HM&&HM.get(r.id)?`<p class=rg>Gebruikt ${HM.get(r.id).length} van ${R.length}: ${esc(HM.get(r.id).join(', '))}</p>`:''}
 <div class="row wrap"><button class="b s" onclick="addTo('${r.id}',0)">+ Deze week</button><button class="b s" onclick="addTo('${r.id}',1)">+ Volgende</button></div></div></article>`).join('');
 }
 function filterRec(v){S.q=v;$('#rl').innerHTML=recList()}
@@ -554,7 +638,8 @@ function vRec(){
   if(S.view)return vView();
   return `<div class=row><h1 class=g>Recepten</h1><button class="b p" onclick="S.edit={ingredients:[{}],categories:[],servings:2};render()">+ Nieuw recept</button></div>
 <div class=rlay><aside class=side><input class=srch type=search aria-label="Zoek recepten" placeholder="Zoek op naam of ingrediënt" value="${esc(S.q)}" oninput="filterRec(this.value)">
-<button class="b s ftog" style="margin-top:10px" aria-expanded="${S.fo}" onclick="S.fo=!S.fo;render()">Filters${S.f.length?' ('+S.f.length+')':''}</button>
+<div class=row style="gap:8px;margin-top:10px;justify-content:flex-start"><button class="b s ftog" aria-expanded="${S.fo}" onclick="S.fo=!S.fo;render()">Filters${S.f.length?' ('+S.f.length+')':''}</button><button class="b s${(S.rest||[]).length?' on':''}" aria-expanded="${!!S.ro}" onclick="S.ro=!S.ro;render()">Restjes${(S.rest||[]).length?' ('+S.rest.length+')':''}</button></div>
+${S.ro?`<div style="margin-top:10px">${restPanel()}</div>`:''}
 <div class="fbody${S.fo?' open':''}" style="margin-top:8px">${filters()}</div></aside><div id=rl style="margin-top:14px">${recList()}</div></div>`;
 }
 function viewRec(id){S.pos[pk()]=scrollY;S.vs=null;S.from=S.tab;S.tab='rec';S.view=id;S.edit=null;render();scrollTo(0,0)}
@@ -679,6 +764,7 @@ ${sec('gezin','Gezin',`<p class=mut>Gezinscode om iemand toe te voegen:</p>
 ${sec('thema','Themakleur',`<p class=mut>Sleep over de kleurenbalk of kies een voorbeeld. Je ziet meteen hoe de app eruitziet.</p>
 <div style="margin-top:12px"><input id=hue type=range min=0 max=360 value="${S.hue}" aria-label="Themakleur" oninput="setHue(+this.value,false)" onchange="setHue(+this.value,true)"></div>
 <div class=pre>${PRESETS.map(([n,h])=>`<button class="sw6${Math.abs(S.hue-h)<4?' on':''}" aria-label="${n}" style="background:${accent(h).bg}" onclick="setHue(${h},true)"></button>`).join('')}</div>
+${(()=>{const p=ls.get('huePrev',null);return p!=null&&Math.abs(p-S.hue)>=1?`<p style="margin-top:12px"><button class="b s" onclick="hueBack()"><span class=sw6 style="width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:8px;background:${accent(p).bg}"></span>Terug naar vorige kleur</button></p>`:''})()}
 <div class=prv><span class=chip style="background:var(--acc);color:var(--on)">Pasta</span><span class=chip>Vis</span><span class=chip style="background:var(--acc);color:var(--on)">${svg(I.pin,14)}</span><span class="b p" style="display:inline-flex;align-items:center">Bewaar</span></div>`)}
 ${sec('imp','Recepten importeren',`<p class=mut><b>1.</b> Kopieer de opdracht en plak ze in Claude of ChatGPT, samen met je recept (tekst, foto of link).<br><b>2.</b> Plak het antwoord hieronder, of kies een JSON-bestand. Bestaande recepten (zelfde naam) worden overgeslagen.</p>
 <button class="b g" onclick="copyPrompt()">Kopieer opdracht voor de assistent</button>
